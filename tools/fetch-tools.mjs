@@ -52,9 +52,9 @@ export async function download(url, dest, maxBytes, onProgress = null) {
   await new Promise((res) => out.end(res)); return { sha256: h.digest('hex'), bytes: n };
 }
 function ask(q) { return new Promise((res) => { if (!process.stdin.isTTY) return res(false); const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); rl.question(q, (a) => { rl.close(); res(/^(y|yes|e|evet)$/i.test(a.trim())); }); }); }
-function authenticode(file) {
+function authenticode(file, env = process.env) {
   if (process.platform !== 'win32') return { status: 'Skipped', subject: 'not Windows' };
-  if (process.env.ATG_GH_API_TEST && /^http:\/\/127\.0\.0\.1:/.test(process.env.ATG_GH_API_TEST)) return { status: 'Skipped', subject: 'test server' };   // unit tests only (fake local GitHub)
+  if (env.ATG_GH_API_TEST && /^http:\/\/127\.0\.0\.1:/.test(env.ATG_GH_API_TEST)) return { status: 'Skipped', subject: 'test server' };   // unit tests only (fake local GitHub)
   const r = spawnSync('powershell', ['-NoProfile', '-Command', `$s=Get-AuthenticodeSignature -LiteralPath $env:ATG_F; "$($s.Status)|$($s.SignerCertificate.Subject)"`], { env: { ...process.env, ATG_F: file }, encoding: 'utf8' });
   const [status, subject] = (r.stdout || '').trim().split('|'); return { status: status || 'Unknown', subject: subject || '' };
 }
@@ -99,9 +99,9 @@ export async function main(argv, env = process.env, hooks = {}) {
     stage('unpack', n);
     if (spec.kind === 'zip') { if (process.platform === 'win32') { unzipSafe(final, dir); exe = findExe(dir, spec.exe) || path.join(dir, spec.exe); fs.rmSync(final, { force: true }); } else { log('  (zip is kept as is: unpacking is Windows-only) / (zip olduğu gibi duruyor)'); exe = null; } }
     if (exe && process.platform === 'win32') {
-      stage('signature', n); const sig = authenticode(exe); log(`  Authenticode: ${sig.status} ${sig.subject}`);
+      stage('signature', n); const sig = authenticode(exe, env); log(`  Authenticode: ${sig.status} ${sig.subject}`);
       const unsignedOk = sig.status === 'NotSigned' && ((spec.sigOptional && (a.sha256 || spec.noHashOk)) || (allowUnsigned && a.sha256));
-      if (sig.status !== 'Valid' && !unsignedOk) { fs.rmSync(dir, { recursive: true, force: true }); throw E('bad_signature', `${spec.exe}: signature is ${sig.status}. Stopped and deleted. / İmza geçersiz, durduruldu ve silindi.`); }
+      if (sig.status !== 'Valid' && sig.status !== 'Skipped' && !unsignedOk) { fs.rmSync(dir, { recursive: true, force: true }); throw E('bad_signature', `${spec.exe}: signature is ${sig.status}. Stopped and deleted. / İmza geçersiz, durduruldu ve silindi.`); }
     }
     result[n] = exe; paths[n] = exe;
   }

@@ -1,3 +1,4 @@
+import './_env.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { safeMediaName, parseIcs, orgbColorCount, orgbPacket, NO_KILL, killProgram, benchStats, benchToggle, bench, parseDrives, parseGpuProcs } from '../src/server.js';

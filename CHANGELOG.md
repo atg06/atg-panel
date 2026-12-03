@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — first release, tested on a real Windows 10 PC (i9-14900KF, RTX 4090, MSI Z790)
+## 0.1.0 — first release
 
 - **Sensor service:** one Windows permission (one UAC prompt) installs a small service that runs at sign-in with administrator rights.
   - After that, temperatures, fan speeds and voltages work without further prompts.
@@ -11,7 +11,7 @@
 - LibreHardwareMonitor releases are not code-signed, so its download is now accepted when it matches GitHub's SHA-256 digest.
 - Panel CPU temperature now prefers "CPU Package". The fan value is the CPU fan, not the pump.
 - Helpers page: tells you when the PawnIO driver is missing (CPU temperature, motherboard fans) and links to pawnio.eu. ATG Panel does not install drivers silently.
-- **Fan and RGB control are turned off by default** after the real-PC test:
+- **Fan and RGB control are turned off by default:**
   - "Automatic" also handed the graphics card back its zero-rpm mode, which looked like stopped fans.
   - Without the SMBus driver, OpenRGB reached only some devices and the lights went dark.
   - Both will come back with per-device control, curves and a preview. Until then you can turn them on with `ATG_FAN_CONTROL=1` / `ATG_RGB_CONTROL=1` at your own risk.

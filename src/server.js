@@ -557,7 +557,7 @@ export function orgbColorCount(d) {   // walk OpenRGB controller data (protocol 
     return u16();
   } catch { return 0; }
 }
-const RGB_CONTROL = process.env.ATG_RGB_CONTROL === '1';   // off by default after a real-PC test: without the I2C driver OpenRGB only reached some devices and the lights went dark
+const RGB_CONTROL = process.env.ATG_RGB_CONTROL === '1';   // off by default: without the I2C driver OpenRGB only reached some devices and the lights went dark
 async function openrgb(color) {
   if (!RGB_CONTROL) return { ok: false, error: 'disabled' };   // OpenRGB not running yet? start the copy our installer put down (SDK server, minimised) and try again
   let r = await openrgbOnce(color);
@@ -591,7 +591,7 @@ async function openrgbOnce(color) {
 }
 let fanMode = { pct: -1 }, fanBusy = false;
 let fanFlip = false;
-const FAN_CONTROL = process.env.ATG_FAN_CONTROL === '1';   // off by default after a real-PC test: 'automatic' also let the graphics card stop its fans (normal zero-rpm) and confused the user; needs a better design (per-fan, curves, CPU/GPU separated)
+const FAN_CONTROL = process.env.ATG_FAN_CONTROL === '1';   // off by default: 'automatic' also let the graphics card stop its fans (normal zero-rpm) and confused the user; needs a better design (per-fan, curves, CPU/GPU separated)
 async function setFans(pct) {
   if (!FAN_CONTROL) return { ok: false, error: 'disabled' };
   if (!IS_WIN) return { ok: false, error: 'windows-only' };
@@ -869,7 +869,7 @@ export function helperInstall(which) {
 }
 let helperPmStarted = false;
 export function autoStartHelpers() {   // PresentMon from tools.json when no --presentmon was given (Windows only: it is a Windows program)
-  if (!IS_WIN || helperPmStarted || (pmInfo.exe && !pmInfo.exited)) return;
+  if (!IS_WIN || testMode() || helperPmStarted || (pmInfo.exe && !pmInfo.exited)) return;   // test mode: never run the fake downloaded exe
   const t = readTools(); if (t.presentmon && fs.existsSync(t.presentmon)) { helperPmStarted = true; startPresentMon(t.presentmon, null); }
 }
 // FPS without running as administrator: Windows lets members of "Performance Log Users" (well-known SID S-1-5-32-559)

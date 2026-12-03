@@ -22,16 +22,16 @@ test('api override only for loopback http', () => {
 test('download + matching hash is kept', async () => {
   const srv = await serve('sha256:' + good); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atgt-'));
   const r = await main(['--only', 'presentmon', '--yes', '--dir', dir], { ATG_GH_API_TEST: `http://127.0.0.1:${srv.address().port}` });
-  srv.close(); assert.ok(fs.existsSync(r.presentmon)); assert.equal(fs.readFileSync(r.presentmon).toString(), body.toString());
+  srv.close(); srv.closeAllConnections(); assert.ok(fs.existsSync(r.presentmon)); assert.equal(fs.readFileSync(r.presentmon).toString(), body.toString());
   assert.ok(JSON.parse(fs.readFileSync(path.join(dir, 'tools.json'), 'utf8')).presentmon);
 });
 test('hash mismatch deletes the file and fails', async () => {
   const srv = await serve('sha256:' + 'a'.repeat(64)); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atgt-'));
   await assert.rejects(main(['--only', 'presentmon', '--yes', '--dir', dir], { ATG_GH_API_TEST: `http://127.0.0.1:${srv.address().port}` }), /does NOT match/);
-  srv.close(); assert.deepEqual(fs.readdirSync(path.join(dir, 'presentmon')), []);
+  srv.close(); srv.closeAllConnections(); assert.deepEqual(fs.readdirSync(path.join(dir, 'presentmon')), []);
 });
 test('without --yes and no terminal nothing is downloaded', async () => {
   const srv = await serve('sha256:' + good); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atgt-'));
   const r = await main(['--only', 'presentmon', '--dir', dir], { ATG_GH_API_TEST: `http://127.0.0.1:${srv.address().port}` });
-  srv.close(); assert.deepEqual(r, {}); assert.ok(!fs.existsSync(path.join(dir, 'presentmon')));
+  srv.close(); srv.closeAllConnections(); assert.deepEqual(r, {}); assert.ok(!fs.existsSync(path.join(dir, 'presentmon')));
 });
