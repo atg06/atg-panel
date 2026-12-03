@@ -1,0 +1,57 @@
+{
+  "name": "atg-panel",
+  "version": "0.1.0-beta.0",
+  "description": "Design your PC case screen and in-game HUD, then find out why your game stuttered. Free, local, no cloud. English and Turkish.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "atg-panel": "bin/atg-panel.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "ui",
+    "overlay",
+    "gallery",
+    "assets",
+    "!assets/screens",
+    "tools",
+    "docs",
+    "install.ps1",
+    "install.sh",
+    "THIRD-PARTY.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/atg-panel.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "pc",
+    "hud",
+    "overlay",
+    "fps",
+    "gpu",
+    "sensors",
+    "monitor",
+    "aio",
+    "lcd",
+    "case-screen",
+    "gaming",
+    "stutter",
+    "bottleneck",
+    "turkish",
+    "türkçe"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atg06/atg-panel.git"
+  }
+}

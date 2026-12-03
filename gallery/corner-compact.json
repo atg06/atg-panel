@@ -1,0 +1,100 @@
+{
+ "name": "Corner Compact (1080p)",
+ "device": "overlay",
+ "theme": {
+  "pal": {
+   "bg": "#180e0c",
+   "surface": "#271916",
+   "text": "#f2eeed",
+   "muted": "#b4a19c",
+   "primary": "#fa6742",
+   "secondary": "#ffc247",
+   "accent": "#ffd9a0",
+   "ok": "#48efa1",
+   "warn": "#f4e47b",
+   "bad": "#fa2d1e"
+  },
+  "font": "Mono",
+  "bg": "solid",
+  "glow": 0.5,
+  "radius": 12
+ },
+ "snap": 2,
+ "widgets": [
+  {
+   "id": "ccx250",
+   "type": "number",
+   "x": 24,
+   "y": 24,
+   "w": 140,
+   "h": 44,
+   "label": "FPS",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "inline": true,
+    "og": true
+   },
+   "src": "fps"
+  },
+  {
+   "id": "g4ljet",
+   "type": "number",
+   "x": 180,
+   "y": 24,
+   "w": 170,
+   "h": 44,
+   "label": "GPU",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "inline": true,
+    "og": true
+   },
+   "src": "gpu_temp"
+  },
+  {
+   "id": "6nvrot",
+   "type": "number",
+   "x": 366,
+   "y": 24,
+   "w": 170,
+   "h": 44,
+   "label": "CPU",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "inline": true,
+    "og": true
+   },
+   "src": "cpu_temp"
+  },
+  {
+   "id": "kddris",
+   "type": "number",
+   "x": 552,
+   "y": 24,
+   "w": 112,
+   "h": 44,
+   "label": "1%",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "inline": true,
+    "og": true
+   },
+   "src": "fps_1low"
+  }
+ ],
+ "backdrop": true,
+ "anim": true,
+ "ovl": {
+  "anchor": "tl",
+  "mx": 0,
+  "my": 0,
+  "scale": 1,
+  "opacity": 1,
+  "bg": false
+ },
+ "rules": []
+}

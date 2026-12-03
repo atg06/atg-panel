@@ -1,0 +1,105 @@
+{
+ "name": "ATG Nova HUD",
+ "device": "aio-round",
+ "theme": {
+  "pal": {
+   "bg": "#100c18",
+   "surface": "#1c1627",
+   "text": "#efedf2",
+   "muted": "#a59cb4",
+   "primary": "#8242fa",
+   "secondary": "#ff6fae",
+   "accent": "#ffd166",
+   "ok": "#56f0a8",
+   "warn": "#f2c86e",
+   "bad": "#fb3b2d"
+  },
+  "font": "Condensed",
+  "bg": "nebula",
+  "glow": 0.5,
+  "radius": 12
+ },
+ "snap": 2,
+ "widgets": [
+  {
+   "id": "lxluwb",
+   "type": "ring2",
+   "x": 22,
+   "y": 22,
+   "w": 436,
+   "h": 436,
+   "label": "CPU",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "center": false,
+    "src2": "gpu_temp",
+    "role2": "secondary"
+   },
+   "src": "gpu_load"
+  },
+  {
+   "id": "pjkb86",
+   "type": "number",
+   "x": 130,
+   "y": 134,
+   "w": 220,
+   "h": 124,
+   "label": "FPS",
+   "role": "text",
+   "fs": 1.2,
+   "opts": {
+    "align": "center"
+   },
+   "src": "fps"
+  },
+  {
+   "id": "mpvxzy",
+   "type": "number",
+   "x": 150,
+   "y": 264,
+   "w": 180,
+   "h": 34,
+   "label": "GPU",
+   "role": "secondary",
+   "fs": 1.1,
+   "opts": {
+    "align": "center",
+    "inline": true
+   },
+   "src": "gpu_temp"
+  },
+  {
+   "id": "bjl1vu",
+   "type": "number",
+   "x": 150,
+   "y": 300,
+   "w": 180,
+   "h": 34,
+   "label": "CPU",
+   "role": "primary",
+   "fs": 1.1,
+   "opts": {
+    "align": "center",
+    "inline": true
+   },
+   "src": "cpu_load"
+  },
+  {
+   "id": "8bnixh",
+   "type": "sig",
+   "x": 190,
+   "y": 404,
+   "w": 100,
+   "h": 28,
+   "label": "ATG",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "align": "center"
+   }
+  }
+ ],
+ "anim": false,
+ "rules": []
+}

@@ -1,0 +1,105 @@
+{
+ "name": "3.5\" Compact (480×320)",
+ "device": "lcd-480x320",
+ "theme": {
+  "pal": {
+   "bg": "#0f0c18",
+   "surface": "#1a1627",
+   "text": "#eeedf2",
+   "muted": "#a29cb4",
+   "primary": "#7042fa",
+   "secondary": "#4ee1b5",
+   "accent": "#ffd166",
+   "ok": "#47e461",
+   "warn": "#e8bc5d",
+   "bad": "#e54b58"
+  },
+  "font": "Clean",
+  "bg": "solid",
+  "glow": 0.3,
+  "radius": 12
+ },
+ "snap": 4,
+ "widgets": [
+  {
+   "id": "fdpnov",
+   "type": "number",
+   "x": 16,
+   "y": 12,
+   "w": 220,
+   "h": 124,
+   "label": "FPS",
+   "role": "text",
+   "fs": 1.15,
+   "opts": {},
+   "src": "fps"
+  },
+  {
+   "id": "ewv1dh",
+   "type": "number",
+   "x": 248,
+   "y": 12,
+   "w": 216,
+   "h": 124,
+   "label": "GPU °C",
+   "role": "auto",
+   "fs": 1.15,
+   "opts": {},
+   "src": "gpu_temp"
+  },
+  {
+   "id": "k8ehjh",
+   "type": "tile",
+   "x": 16,
+   "y": 150,
+   "w": 144,
+   "h": 80,
+   "label": "GPU",
+   "role": "auto",
+   "fs": 1.1,
+   "opts": {},
+   "src": "gpu_load"
+  },
+  {
+   "id": "08fjzg",
+   "type": "tile",
+   "x": 168,
+   "y": 150,
+   "w": 144,
+   "h": 80,
+   "label": "CPU",
+   "role": "auto",
+   "fs": 1.1,
+   "opts": {},
+   "src": "cpu_load"
+  },
+  {
+   "id": "dp1539",
+   "type": "tile",
+   "x": 320,
+   "y": 150,
+   "w": 144,
+   "h": 80,
+   "label": "RAM",
+   "role": "auto",
+   "fs": 1.1,
+   "opts": {},
+   "src": "ram"
+  },
+  {
+   "id": "trln5z",
+   "type": "bar",
+   "x": 16,
+   "y": 248,
+   "w": 448,
+   "h": 52,
+   "label": "VRAM",
+   "role": "auto",
+   "fs": 1.15,
+   "opts": {},
+   "src": "gpu_vram"
+  }
+ ],
+ "anim": false,
+ "rules": []
+}

@@ -1,0 +1,136 @@
+{
+ "name": "Stealth Carbon (round AIO)",
+ "device": "aio-round",
+ "theme": {
+  "pal": {
+   "bg": "#180c0c",
+   "surface": "#271616",
+   "text": "#f2eded",
+   "muted": "#b49c9c",
+   "primary": "#fa4242",
+   "secondary": "#ff9a4d",
+   "accent": "#ffd166",
+   "ok": "#4aefa2",
+   "warn": "#f4e47e",
+   "bad": "#fa2f21"
+  },
+  "font": "Condensed",
+  "bg": "carbon",
+  "glow": 0.42,
+  "radius": 14
+ },
+ "snap": 2,
+ "widgets": [
+  {
+   "id": "v76hd7",
+   "type": "ring2",
+   "x": 22,
+   "y": 22,
+   "w": 436,
+   "h": 436,
+   "label": "",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "center": false,
+    "src2": "gpu_temp",
+    "role2": "secondary"
+   },
+   "src": "gpu_load"
+  },
+  {
+   "id": "7kmxjh",
+   "type": "number",
+   "x": 130,
+   "y": 128,
+   "w": 220,
+   "h": 124,
+   "label": "FPS",
+   "role": "text",
+   "fs": 1.25,
+   "opts": {
+    "align": "center"
+   },
+   "src": "fps"
+  },
+  {
+   "id": "98u5my",
+   "type": "number",
+   "x": 136,
+   "y": 262,
+   "w": 104,
+   "h": 36,
+   "label": "GPU",
+   "role": "secondary",
+   "fs": 1.1,
+   "opts": {
+    "align": "center",
+    "inline": true
+   },
+   "src": "gpu_temp"
+  },
+  {
+   "id": "ynzz9t",
+   "type": "number",
+   "x": 240,
+   "y": 262,
+   "w": 104,
+   "h": 36,
+   "label": "LOAD",
+   "role": "primary",
+   "fs": 1.1,
+   "opts": {
+    "align": "center",
+    "inline": true
+   },
+   "src": "gpu_load"
+  },
+  {
+   "id": "42sxol",
+   "type": "number",
+   "x": 136,
+   "y": 300,
+   "w": 104,
+   "h": 30,
+   "label": "CPU",
+   "role": "muted",
+   "fs": 1,
+   "opts": {
+    "align": "center",
+    "inline": true
+   },
+   "src": "cpu_temp"
+  },
+  {
+   "id": "cdvsr7",
+   "type": "number",
+   "x": 240,
+   "y": 300,
+   "w": 104,
+   "h": 30,
+   "label": "1% LOW",
+   "role": "accent",
+   "fs": 1,
+   "opts": {
+    "align": "center",
+    "inline": true
+   },
+   "src": "fps_1low"
+  },
+  {
+   "id": "qze9gy",
+   "type": "sig",
+   "x": 190,
+   "y": 404,
+   "w": 100,
+   "h": 30,
+   "label": "ATG",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "align": "center"
+   }
+  }
+ ],
+ "rules": []
+}

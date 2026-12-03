@@ -1,0 +1,8 @@
+{
+  "name": "atg-panel-overlay",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "description": "Transparent always-on-top overlay for ATG Panel",
+  "devDependencies": { "electron": "^33.0.0" }
+}

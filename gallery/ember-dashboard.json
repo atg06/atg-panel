@@ -1,0 +1,289 @@
+{
+ "name": "Ember Dashboard (1280×400)",
+ "device": "bar-1280",
+ "theme": {
+  "pal": {
+   "bg": "#18130c",
+   "surface": "#272016",
+   "text": "#f2f0ed",
+   "muted": "#b4ab9c",
+   "primary": "#fab042",
+   "secondary": "#d9642b",
+   "accent": "#ffd27a",
+   "ok": "#35e191",
+   "warn": "#e8d766",
+   "bad": "#f02719"
+  },
+  "font": "Condensed",
+  "bg": "aurora",
+  "glow": 0.5,
+  "radius": 14
+ },
+ "snap": 4,
+ "widgets": [
+  {
+   "id": "hlg9ot",
+   "type": "sig",
+   "x": 24,
+   "y": 8,
+   "w": 100,
+   "h": 30,
+   "label": "ATG",
+   "role": "primary",
+   "fs": 1,
+   "opts": {}
+  },
+  {
+   "id": "ua0trb",
+   "type": "text",
+   "x": 132,
+   "y": 13,
+   "w": 170,
+   "h": 22,
+   "label": "EMBER",
+   "role": "muted",
+   "fs": 1,
+   "opts": {}
+  },
+  {
+   "id": "mldwbb",
+   "type": "frame",
+   "x": 16,
+   "y": 40,
+   "w": 304,
+   "h": 352,
+   "label": "PERFORMANCE",
+   "role": "primary",
+   "fs": 1,
+   "opts": {}
+  },
+  {
+   "id": "t184ku",
+   "type": "number",
+   "x": 30,
+   "y": 66,
+   "w": 276,
+   "h": 150,
+   "label": "FPS",
+   "role": "text",
+   "fs": 1.35,
+   "opts": {},
+   "src": "fps"
+  },
+  {
+   "id": "hfem0u",
+   "type": "number",
+   "x": 32,
+   "y": 220,
+   "w": 272,
+   "h": 32,
+   "label": "1% LOW",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {
+    "align": "left",
+    "inline": true
+   },
+   "src": "fps_1low"
+  },
+  {
+   "id": "zr64b0",
+   "type": "graph",
+   "x": 32,
+   "y": 262,
+   "w": 272,
+   "h": 118,
+   "label": "Frame ms",
+   "role": "primary",
+   "fs": 1,
+   "opts": {},
+   "src": "frametime"
+  },
+  {
+   "id": "w0q2ys",
+   "type": "ring2",
+   "x": 330,
+   "y": 30,
+   "w": 232,
+   "h": 232,
+   "label": "GPU",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "center": true,
+    "src2": "gpu_temp",
+    "label2": "TEMP",
+    "role2": "secondary"
+   },
+   "src": "gpu_load"
+  },
+  {
+   "id": "2v5u03",
+   "type": "ring2",
+   "x": 566,
+   "y": 30,
+   "w": 232,
+   "h": 232,
+   "label": "CPU",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "center": true,
+    "src2": "cpu_temp",
+    "label2": "TEMP",
+    "role2": "secondary"
+   },
+   "src": "cpu_load"
+  },
+  {
+   "id": "3ycxid",
+   "type": "ring2",
+   "x": 802,
+   "y": 30,
+   "w": 232,
+   "h": 232,
+   "label": "VRAM",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "center": true,
+    "src2": "ram",
+    "label2": "RAM",
+    "role2": "secondary"
+   },
+   "src": "gpu_vram"
+  },
+  {
+   "id": "30zs38",
+   "type": "tile",
+   "x": 336,
+   "y": 276,
+   "w": 166,
+   "h": 106,
+   "label": "GPU W",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "style": "angled"
+   },
+   "src": "gpu_power"
+  },
+  {
+   "id": "0ff6pc",
+   "type": "tile",
+   "x": 512,
+   "y": 276,
+   "w": 166,
+   "h": 106,
+   "label": "CPU W",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {
+    "style": "angled"
+   },
+   "src": "cpu_power"
+  },
+  {
+   "id": "3hjt1i",
+   "type": "tile",
+   "x": 688,
+   "y": 276,
+   "w": 166,
+   "h": 106,
+   "label": "CLOCK",
+   "role": "accent",
+   "fs": 1,
+   "opts": {
+    "style": "angled"
+   },
+   "src": "gpu_clock"
+  },
+  {
+   "id": "rqo4f3",
+   "type": "tile",
+   "x": 864,
+   "y": 276,
+   "w": 170,
+   "h": 106,
+   "label": "FAN",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "style": "angled"
+   },
+   "src": "fan_rpm"
+  },
+  {
+   "id": "t936nk",
+   "type": "frame",
+   "x": 1052,
+   "y": 40,
+   "w": 212,
+   "h": 352,
+   "label": "SYSTEM",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {}
+  },
+  {
+   "id": "qo8tc4",
+   "type": "clock",
+   "x": 1066,
+   "y": 64,
+   "w": 184,
+   "h": 70,
+   "label": "",
+   "role": "text",
+   "fs": 1,
+   "opts": {
+    "align": "center"
+   }
+  },
+  {
+   "id": "arbfwt",
+   "type": "tile",
+   "x": 1066,
+   "y": 146,
+   "w": 184,
+   "h": 70,
+   "label": "DOWNLOAD",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "style": "angled"
+   },
+   "src": "net_down_mbps"
+  },
+  {
+   "id": "1372iv",
+   "type": "tile",
+   "x": 1066,
+   "y": 224,
+   "w": 184,
+   "h": 70,
+   "label": "UPLOAD",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {
+    "style": "angled"
+   },
+   "src": "net_up_mbps"
+  },
+  {
+   "id": "xusd96",
+   "type": "tile",
+   "x": 1066,
+   "y": 302,
+   "w": 184,
+   "h": 78,
+   "label": "DISK",
+   "role": "accent",
+   "fs": 1,
+   "opts": {
+    "style": "angled"
+   },
+   "src": "disk"
+  }
+ ],
+ "rules": []
+}

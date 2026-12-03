@@ -1,0 +1,114 @@
+{
+ "name": "Corner Detailed (1080p)",
+ "device": "overlay",
+ "theme": {
+  "pal": {
+   "bg": "#0c1810",
+   "surface": "#16271c",
+   "text": "#edf2ef",
+   "muted": "#9cb4a5",
+   "primary": "#5be18c",
+   "secondary": "#b7f23a",
+   "accent": "#ffd166",
+   "ok": "#4ae0d6",
+   "warn": "#e3ba60",
+   "bad": "#e04e5b"
+  },
+  "font": "Mono",
+  "bg": "solid",
+  "glow": 0.5,
+  "radius": 12
+ },
+ "snap": 2,
+ "widgets": [
+  {
+   "id": "19wbwb",
+   "type": "number",
+   "x": 24,
+   "y": 24,
+   "w": 156,
+   "h": 90,
+   "label": "FPS",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "og": true
+   },
+   "src": "fps"
+  },
+  {
+   "id": "30iolx",
+   "type": "number",
+   "x": 192,
+   "y": 24,
+   "w": 172,
+   "h": 30,
+   "label": "GPU",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "inline": true,
+    "og": true
+   },
+   "src": "gpu_temp"
+  },
+  {
+   "id": "3nnw2b",
+   "type": "number",
+   "x": 192,
+   "y": 54,
+   "w": 172,
+   "h": 30,
+   "label": "CPU",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "inline": true,
+    "og": true
+   },
+   "src": "cpu_temp"
+  },
+  {
+   "id": "z47ls4",
+   "type": "number",
+   "x": 192,
+   "y": 84,
+   "w": 172,
+   "h": 30,
+   "label": "1% low",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "inline": true,
+    "og": true
+   },
+   "src": "fps_1low"
+  },
+  {
+   "id": "x3qbnn",
+   "type": "graph",
+   "x": 24,
+   "y": 122,
+   "w": 340,
+   "h": 58,
+   "label": "Frame ms",
+   "role": "auto",
+   "fs": 1.15,
+   "opts": {
+    "og": true
+   },
+   "src": "frametime"
+  }
+ ],
+ "backdrop": true,
+ "anim": true,
+ "ovl": {
+  "anchor": "tl",
+  "mx": 0,
+  "my": 0,
+  "scale": 1,
+  "opacity": 1,
+  "bg": false
+ },
+ "rules": []
+}

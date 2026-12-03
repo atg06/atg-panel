@@ -1,0 +1,101 @@
+{
+ "name": "Neon Ring (round AIO)",
+ "device": "aio-round",
+ "theme": {
+  "pal": {
+   "bg": "#18140c",
+   "surface": "#272216",
+   "text": "#f2f1ed",
+   "muted": "#b4ad9c",
+   "primary": "#fac342",
+   "secondary": "#ff7a3d",
+   "accent": "#fff0b8",
+   "ok": "#43ef9f",
+   "warn": "#f3e377",
+   "bad": "#fa2819"
+  },
+  "font": "Clean",
+  "bg": "aurora",
+  "glow": 0.5,
+  "radius": 14
+ },
+ "snap": 2,
+ "widgets": [
+  {
+   "id": "qc0xda",
+   "type": "gauge",
+   "x": 26,
+   "y": 26,
+   "w": 428,
+   "h": 428,
+   "label": "GPU",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "center": false,
+    "clean": true
+   },
+   "src": "gpu_temp"
+  },
+  {
+   "id": "rcsg02",
+   "type": "number",
+   "x": 120,
+   "y": 136,
+   "w": 240,
+   "h": 132,
+   "label": "FPS",
+   "role": "text",
+   "fs": 1.2,
+   "opts": {
+    "align": "center"
+   },
+   "src": "fps"
+  },
+  {
+   "id": "yo7ma6",
+   "type": "number",
+   "x": 124,
+   "y": 286,
+   "w": 116,
+   "h": 52,
+   "label": "GPU °C",
+   "role": "primary",
+   "fs": 0.95,
+   "opts": {
+    "align": "center"
+   },
+   "src": "gpu_temp"
+  },
+  {
+   "id": "qe4kdj",
+   "type": "number",
+   "x": 240,
+   "y": 286,
+   "w": 116,
+   "h": 52,
+   "label": "CPU %",
+   "role": "secondary",
+   "fs": 0.95,
+   "opts": {
+    "align": "center"
+   },
+   "src": "cpu_load"
+  },
+  {
+   "id": "gkp410",
+   "type": "sig",
+   "x": 190,
+   "y": 392,
+   "w": 100,
+   "h": 28,
+   "label": "ATG",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "align": "center"
+   }
+  }
+ ],
+ "rules": []
+}

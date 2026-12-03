@@ -1,0 +1,97 @@
+[
+ {
+  "name": "ATG Nova HUD 800×480",
+  "author": "ATG",
+  "file": "atg-nova-hud-800x480.json"
+ },
+ {
+  "name": "ATG Nova HUD 1280×400",
+  "author": "ATG",
+  "file": "atg-nova-hud-1280x400.json"
+ },
+ {
+  "name": "ATG Nova HUD round AIO",
+  "author": "ATG",
+  "file": "atg-nova-hud-round.json"
+ },
+ {
+  "name": "ATG Nova HUD monitor 1440p",
+  "author": "ATG",
+  "file": "atg-nova-hud-1440p.json"
+ },
+ {
+  "name": "ATG Nova Ember 800×480",
+  "author": "ATG",
+  "file": "atg-nova-ember.json"
+ },
+ {
+  "name": "ATG Nova Emerald 800×480",
+  "author": "ATG",
+  "file": "atg-nova-emerald.json"
+ },
+ {
+  "name": "Neon Ring (gold, round)",
+  "author": "ATG",
+  "file": "neon-ring.json"
+ },
+ {
+  "name": "Gamer HUD (acid green)",
+  "author": "ATG",
+  "file": "gamer-hud.json"
+ },
+ {
+  "name": "Ember Dashboard (amber)",
+  "author": "ATG",
+  "file": "ember-dashboard.json"
+ },
+ {
+  "name": "Cockpit (racing)",
+  "author": "ATG",
+  "file": "cockpit.json"
+ },
+ {
+  "name": "Neon City (magenta + gold)",
+  "author": "ATG",
+  "file": "neon-city.json"
+ },
+ {
+  "name": "Stealth Carbon (crimson)",
+  "author": "ATG",
+  "file": "stealth-carbon.json"
+ },
+ {
+  "name": "3.5\" Compact (480×320)",
+  "author": "ATG",
+  "file": "compact-3-5in.json"
+ },
+ {
+  "name": "Command Center 1440p",
+  "author": "ATG",
+  "file": "command-center-1440p.json"
+ },
+ {
+  "name": "Command Center 4K",
+  "author": "ATG",
+  "file": "command-center-4k.json"
+ },
+ {
+  "name": "Portrait Stack 1080×1920",
+  "author": "ATG",
+  "file": "portrait-stack.json"
+ },
+ {
+  "name": "Overlay Minimal",
+  "author": "ATG",
+  "file": "overlay-minimal.json"
+ },
+ {
+  "name": "Corner Compact",
+  "author": "ATG",
+  "file": "corner-compact.json"
+ },
+ {
+  "name": "Corner Detailed",
+  "author": "ATG",
+  "file": "corner-detailed.json"
+ }
+]

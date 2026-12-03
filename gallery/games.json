@@ -1,0 +1,306 @@
+[
+ {
+  "exe": "cs2.exe",
+  "name": "Counter-Strike 2"
+ },
+ {
+  "exe": "valorant-win64-shipping.exe",
+  "name": "VALORANT"
+ },
+ {
+  "exe": "fortniteclient-win64-shipping.exe",
+  "name": "Fortnite"
+ },
+ {
+  "exe": "apex_legends.exe",
+  "name": "Apex Legends"
+ },
+ {
+  "exe": "r5apex.exe",
+  "name": "Apex Legends"
+ },
+ {
+  "exe": "overwatch.exe",
+  "name": "Overwatch 2"
+ },
+ {
+  "exe": "dota2.exe",
+  "name": "Dota 2"
+ },
+ {
+  "exe": "leagueclient.exe",
+  "name": "League of Legends"
+ },
+ {
+  "exe": "league of legends.exe",
+  "name": "League of Legends"
+ },
+ {
+  "exe": "gta5.exe",
+  "name": "Grand Theft Auto V"
+ },
+ {
+  "exe": "rdr2.exe",
+  "name": "Red Dead Redemption 2"
+ },
+ {
+  "exe": "cyberpunk2077.exe",
+  "name": "Cyberpunk 2077"
+ },
+ {
+  "exe": "eldenring.exe",
+  "name": "Elden Ring"
+ },
+ {
+  "exe": "witcher3.exe",
+  "name": "The Witcher 3"
+ },
+ {
+  "exe": "baldursgate3.exe",
+  "name": "Baldur's Gate 3"
+ },
+ {
+  "exe": "bg3.exe",
+  "name": "Baldur's Gate 3"
+ },
+ {
+  "exe": "bg3_dx11.exe",
+  "name": "Baldur's Gate 3"
+ },
+ {
+  "exe": "hogwartslegacy.exe",
+  "name": "Hogwarts Legacy"
+ },
+ {
+  "exe": "starfield.exe",
+  "name": "Starfield"
+ },
+ {
+  "exe": "helldivers2.exe",
+  "name": "Helldivers 2"
+ },
+ {
+  "exe": "destiny2.exe",
+  "name": "Destiny 2"
+ },
+ {
+  "exe": "rainbowsix.exe",
+  "name": "Rainbow Six Siege"
+ },
+ {
+  "exe": "rainbowsix_vulkan.exe",
+  "name": "Rainbow Six Siege"
+ },
+ {
+  "exe": "cod.exe",
+  "name": "Call of Duty"
+ },
+ {
+  "exe": "modernwarfare.exe",
+  "name": "Call of Duty"
+ },
+ {
+  "exe": "battlefield2042.exe",
+  "name": "Battlefield 2042"
+ },
+ {
+  "exe": "bf2042.exe",
+  "name": "Battlefield 2042"
+ },
+ {
+  "exe": "pubg.exe",
+  "name": "PUBG"
+ },
+ {
+  "exe": "tslgame.exe",
+  "name": "PUBG"
+ },
+ {
+  "exe": "rocketleague.exe",
+  "name": "Rocket League"
+ },
+ {
+  "exe": "minecraft.exe",
+  "name": "Minecraft"
+ },
+ {
+  "exe": "javaw.exe",
+  "name": "Minecraft (Java)"
+ },
+ {
+  "exe": "wow.exe",
+  "name": "World of Warcraft"
+ },
+ {
+  "exe": "ffxiv_dx11.exe",
+  "name": "Final Fantasy XIV"
+ },
+ {
+  "exe": "diablo iv.exe",
+  "name": "Diablo IV"
+ },
+ {
+  "exe": "pathofexile.exe",
+  "name": "Path of Exile"
+ },
+ {
+  "exe": "pathofexile_x64.exe",
+  "name": "Path of Exile"
+ },
+ {
+  "exe": "tarkov.exe",
+  "name": "Escape from Tarkov"
+ },
+ {
+  "exe": "escapefromtarkov.exe",
+  "name": "Escape from Tarkov"
+ },
+ {
+  "exe": "palworld-win64-shipping.exe",
+  "name": "Palworld"
+ },
+ {
+  "exe": "lethalcompany.exe",
+  "name": "Lethal Company"
+ },
+ {
+  "exe": "sekiro.exe",
+  "name": "Sekiro"
+ },
+ {
+  "exe": "darksoulsiii.exe",
+  "name": "Dark Souls III"
+ },
+ {
+  "exe": "blackmythwukong.exe",
+  "name": "Black Myth: Wukong"
+ },
+ {
+  "exe": "b1-win64-shipping.exe",
+  "name": "Black Myth: Wukong"
+ },
+ {
+  "exe": "marvelrivals-win64-shipping.exe",
+  "name": "Marvel Rivals"
+ },
+ {
+  "exe": "deadlock.exe",
+  "name": "Deadlock"
+ },
+ {
+  "exe": "thefinals.exe",
+  "name": "THE FINALS"
+ },
+ {
+  "exe": "warthunder.exe",
+  "name": "War Thunder"
+ },
+ {
+  "exe": "aoe2de_s.exe",
+  "name": "Age of Empires II"
+ },
+ {
+  "exe": "civilizationvi.exe",
+  "name": "Civilization VI"
+ },
+ {
+  "exe": "stellaris.exe",
+  "name": "Stellaris"
+ },
+ {
+  "exe": "eurotrucksimulator2.exe",
+  "name": "Euro Truck Simulator 2"
+ },
+ {
+  "exe": "forzahorizon5.exe",
+  "name": "Forza Horizon 5"
+ },
+ {
+  "exe": "acc.exe",
+  "name": "Assetto Corsa Competizione"
+ },
+ {
+  "exe": "f1_24.exe",
+  "name": "F1 24"
+ },
+ {
+  "exe": "fc24.exe",
+  "name": "EA Sports FC 24"
+ },
+ {
+  "exe": "fc25.exe",
+  "name": "EA Sports FC 25"
+ },
+ {
+  "exe": "nba2k24.exe",
+  "name": "NBA 2K24"
+ },
+ {
+  "exe": "msfs.exe",
+  "name": "Microsoft Flight Simulator"
+ },
+ {
+  "exe": "hl2.exe",
+  "name": "Half-Life 2 / Source games"
+ },
+ {
+  "exe": "left4dead2.exe",
+  "name": "Left 4 Dead 2"
+ },
+ {
+  "exe": "terraria.exe",
+  "name": "Terraria"
+ },
+ {
+  "exe": "stardew valley.exe",
+  "name": "Stardew Valley"
+ },
+ {
+  "exe": "hades.exe",
+  "name": "Hades"
+ },
+ {
+  "exe": "hollow_knight.exe",
+  "name": "Hollow Knight"
+ },
+ {
+  "exe": "satisfactory.exe",
+  "name": "Satisfactory"
+ },
+ {
+  "exe": "factorio.exe",
+  "name": "Factorio"
+ },
+ {
+  "exe": "rust.exe",
+  "name": "Rust"
+ },
+ {
+  "exe": "rustclient.exe",
+  "name": "Rust"
+ },
+ {
+  "exe": "arma3_x64.exe",
+  "name": "Arma 3"
+ },
+ {
+  "exe": "dayz_x64.exe",
+  "name": "DayZ"
+ },
+ {
+  "exe": "sot.exe",
+  "name": "Sea of Thieves"
+ },
+ {
+  "exe": "nms.exe",
+  "name": "No Man's Sky"
+ },
+ {
+  "exe": "fallout4.exe",
+  "name": "Fallout 4"
+ },
+ {
+  "exe": "skyrimse.exe",
+  "name": "Skyrim Special Edition"
+ }
+]

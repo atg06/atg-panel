@@ -1,0 +1,132 @@
+{
+ "name": "Neon City",
+ "device": "wide-800",
+ "theme": {
+  "pal": {
+   "bg": "#180c13",
+   "surface": "#271621",
+   "text": "#f2edf0",
+   "muted": "#b49cab",
+   "primary": "#fa42b4",
+   "secondary": "#ffb627",
+   "accent": "#ff9ec9",
+   "ok": "#39ee99",
+   "warn": "#f2e06d",
+   "bad": "#fa1f0f"
+  },
+  "font": "Condensed",
+  "bg": "scan",
+  "glow": 0.7,
+  "radius": 12
+ },
+ "snap": 2,
+ "widgets": [
+  {
+   "id": "xvld0d",
+   "type": "sig",
+   "x": 24,
+   "y": 14,
+   "w": 110,
+   "h": 36,
+   "label": "ATG",
+   "role": "primary",
+   "fs": 1,
+   "opts": {}
+  },
+  {
+   "id": "04yuh0",
+   "type": "clock",
+   "x": 620,
+   "y": 12,
+   "w": 156,
+   "h": 52,
+   "label": "",
+   "role": "text",
+   "fs": 1,
+   "opts": {}
+  },
+  {
+   "id": "l78tje",
+   "type": "number",
+   "x": 24,
+   "y": 62,
+   "w": 320,
+   "h": 172,
+   "label": "FPS",
+   "role": "text",
+   "fs": 1.15,
+   "opts": {},
+   "src": "fps"
+  },
+  {
+   "id": "rlpdip",
+   "type": "graph",
+   "x": 360,
+   "y": 76,
+   "w": 416,
+   "h": 150,
+   "label": "Frame time ms",
+   "role": "auto",
+   "fs": 1,
+   "opts": {},
+   "src": "frametime"
+  },
+  {
+   "id": "m161s4",
+   "type": "gauge",
+   "x": 24,
+   "y": 248,
+   "w": 200,
+   "h": 200,
+   "label": "GPU TEMP",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "center": true
+   },
+   "src": "gpu_temp"
+  },
+  {
+   "id": "vntkod",
+   "type": "gauge",
+   "x": 236,
+   "y": 248,
+   "w": 200,
+   "h": 200,
+   "label": "GPU LOAD",
+   "role": "auto",
+   "fs": 1,
+   "opts": {
+    "center": true
+   },
+   "src": "gpu_load"
+  },
+  {
+   "id": "30tpl4",
+   "type": "tile",
+   "x": 456,
+   "y": 260,
+   "w": 320,
+   "h": 86,
+   "label": "CPU temp",
+   "role": "auto",
+   "fs": 1,
+   "opts": {},
+   "src": "cpu_temp"
+  },
+  {
+   "id": "dxc42c",
+   "type": "tile",
+   "x": 456,
+   "y": 360,
+   "w": 320,
+   "h": 86,
+   "label": "CPU load",
+   "role": "auto",
+   "fs": 1,
+   "opts": {},
+   "src": "cpu_load"
+  }
+ ],
+ "rules": []
+}

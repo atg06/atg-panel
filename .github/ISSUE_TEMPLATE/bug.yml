@@ -1,0 +1,31 @@
+name: Bug report / Hata bildirimi
+description: Something does not work / Bir şey çalışmıyor
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Ne oldu?
+      description: What did you expect and what did you see instead? / Ne bekliyordun, ne gördün?
+    validations:
+      required: true
+  - type: textarea
+    id: diag
+    attributes:
+      label: Diagnostics output / Tanı çıktısı
+      description: Open the Diagnostics tab and paste what it shows (no personal data is included). / Tanı sekmesini açıp gösterdiğini yapıştır.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ATG Panel version / Sürüm
+  - type: input
+    id: os
+    attributes:
+      label: Windows version, GPU / Windows sürümü, ekran kartı
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Nasıl yeniden üretilir

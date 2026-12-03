@@ -1,0 +1,19 @@
+node_modules
+.undo-ai
+.env
+dist
+# never publish local data or test output
+.env*
+*.log
+*.pem
+*.key
+*.pfx
+*rapor*.txt
+wintest*
+izin*
+ATG-TEST*
+tools.json
+sensors.json
+fan-*.json
+prefs.json
+.atg-panel/
