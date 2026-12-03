@@ -557,7 +557,9 @@ export function orgbColorCount(d) {   // walk OpenRGB controller data (protocol 
     return u16();
   } catch { return 0; }
 }
-async function openrgb(color) {   // OpenRGB not running yet? start the copy our installer put down (SDK server, minimised) and try again
+const RGB_CONTROL = process.env.ATG_RGB_CONTROL === '1';   // off by default after a real-PC test: without the I2C driver OpenRGB only reached some devices and the lights went dark
+async function openrgb(color) {
+  if (!RGB_CONTROL) return { ok: false, error: 'disabled' };   // OpenRGB not running yet? start the copy our installer put down (SDK server, minimised) and try again
   let r = await openrgbOnce(color);
   if (!r.ok && r.error === 'openrgb-not-running' && IS_WIN) { const exe = readTools().openrgb; if (!exe || !fs.existsSync(exe)) return { ok: false, error: 'openrgb-missing' };
     try { spawn(exe, ['--server', '--startminimized'], { detached: true, stdio: 'ignore', cwd: path.dirname(exe) }).unref(); } catch { return { ok: false, error: 'openrgb-start' }; }
@@ -898,6 +900,7 @@ export async function getDiag() {
   const c = [];
   c.push({ id: 'presentmon', ok: fpsInfo.fps != null, state: !pm.exe ? 'not_started' : pm.exited && /access denied|erişim engellendi/i.test(pm.err || '') ? (fpsPerm.asked ? 'need_relogin' : 'need_permission') : pm.exited ? 'exited' : fpsInfo.fps != null ? 'ok' : (pm.lastLine && t - pm.lastLine < 10000) ? 'no_game' : 'silent', detail: pm.exited ? (pm.err || 'exit ' + pm.code).slice(0, 200) : '' });
   c.push({ id: 'lhm', ok: n > 0, state: n > 0 ? 'ok' : (readTools().lhm && !svcAlive()) ? 'need_permission' : lhmFails > 0 ? 'unreachable' : 'empty', detail: n ? n + ' sensors' + (svcAlive() ? ' (service)' : '') : '' });
+  if (IS_WIN && svcAlive() && lhm.gpu_temp != null && lhm.cpu_temp == null) c.push({ id: 'pawnio', ok: false, state: 'missing', detail: 'https://pawnio.eu' });   // the library runs, but CPU and motherboard chips need the PawnIO driver
   c.push({ id: 'nvidia', ok: !!gpu, state: gpu ? 'ok' : (lhm.gpu_temp != null ? 'via_lhm' : 'missing'), detail: gpu ? gpu.name : '' });
   c.push({ id: 'cpu', ok: true, state: 'ok', detail: '' });
   c.push({ id: 'disk', ok: diskPct != null, state: diskPct != null ? 'ok' : 'missing', detail: '' });

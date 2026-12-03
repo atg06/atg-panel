@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased — big feature round
+## 0.1.0 — first release, tested on a real Windows 10 PC (i9-14900KF, RTX 4090, MSI Z790)
+
+- **Sensor service:** one Windows permission (one UAC prompt) installs a small service that runs at sign-in with administrator rights.
+  - After that, temperatures, fan speeds and voltages work without further prompts.
+  - The service runs from `Program Files\ATG Panel\sensors`, which only administrators can change.
+  - It uses LibreHardwareMonitorLib directly, so the LibreHardwareMonitor window and its web server are no longer needed.
+- **FPS without admin:** the same permission adds you to Windows' "Performance Log Users" group, which PresentMon needs. It takes effect after signing out and back in.
+- **Program list fixed on PCs without the performance-counter WMI class:** these PCs reported "Invalid class" and the list stayed empty. CPU %, RAM and disk rate now come from two Win32_Process samples.
+- LibreHardwareMonitor releases are not code-signed, so its download is now accepted when it matches GitHub's SHA-256 digest.
+- Panel CPU temperature now prefers "CPU Package". The fan value is the CPU fan, not the pump.
+- Helpers page: tells you when the PawnIO driver is missing (CPU temperature, motherboard fans) and links to pawnio.eu. ATG Panel does not install drivers silently.
+- **Fan and RGB control are turned off by default** after the real-PC test:
+  - "Automatic" also handed the graphics card back its zero-rpm mode, which looked like stopped fans.
+  - Without the SMBus driver, OpenRGB reached only some devices and the lights went dark.
+  - Both will come back with per-device control, curves and a preview. Until then you can turn them on with `ATG_FAN_CONTROL=1` / `ATG_RGB_CONTROL=1` at your own risk.
+- New design: graphite surfaces, one signal colour, grouped navigation. The case-screen themes themselves did not change.
+- New per-user installer without Inno Setup (`installer/install-local.ps1`), with an entry in Windows "Apps" and an uninstaller that also removes the sensor service.
+
+## Earlier — big feature round
 
 - **Monitoring page** (opens first): CPU and GPU cards (load, temperature, clock, fan, power, busiest program), RAM in GB, network with live graphs, every drive, a sortable program table (CPU, GPU, RAM, disk, connections) and a system card with driver version and a saveable report. Programs can be ended after a confirmation; Windows' own processes are protected.
 - **Games page**: per-game history (average FPS, 1% low, time below 30 FPS, total / average / longest session, peak temperatures, FPS + temperature chart per session, last 30 games).

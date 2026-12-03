@@ -54,9 +54,9 @@ test('versions: newer, older, beta', () => {
   assert.equal(cmpVer('v0.2.0', '0.1.9'), 1); assert.equal(cmpVer('0.1.0', '0.1.0-beta.0'), 1); assert.equal(cmpVer('0.1.0-beta.1', '0.1.0-beta.0'), 1); assert.equal(cmpVer('0.1.0', '0.1.0'), 0); assert.equal(cmpVer('0.0.9', '0.1.0'), -1);
 });
 test('update: only our own release page, checksum taken from GitHub', () => {
-  const rel = { tag_name: 'v0.2.0', assets: [{ name: 'ATG-Panel-Setup-0.2.0.exe', size: 10, browser_download_url: 'https://github.com/ahmet/atg-panel/releases/download/v0.2.0/ATG-Panel-Setup-0.2.0.exe', digest: 'sha256:' + 'b'.repeat(64) }] };
-  const u = updateFromRelease(rel, '0.1.0', 'ahmet', 'atg-panel'); assert.equal(u.available, true); assert.equal(u.asset.sha256, 'b'.repeat(64));
-  assert.equal(updateFromRelease(rel, '0.2.0', 'ahmet', 'atg-panel').available, false);
+  const rel = { tag_name: 'v0.2.0', assets: [{ name: 'ATG-Panel-Setup-0.2.0.exe', size: 10, browser_download_url: 'https://github.com/example-user/atg-panel/releases/download/v0.2.0/ATG-Panel-Setup-0.2.0.exe', digest: 'sha256:' + 'b'.repeat(64) }] };
+  const u = updateFromRelease(rel, '0.1.0', 'example-user', 'atg-panel'); assert.equal(u.available, true); assert.equal(u.asset.sha256, 'b'.repeat(64));
+  assert.equal(updateFromRelease(rel, '0.2.0', 'example-user', 'atg-panel').available, false);
   assert.equal(updateFromRelease(rel, '0.1.0', 'someoneelse', 'atg-panel').available, false);
 });
 test('game watcher: starts after a few seconds, survives a short dip, ends after the grace time', () => {
