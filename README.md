@@ -12,15 +12,24 @@ Design the screen on your PC case (AIO LCD, small USB display, second monitor, p
 
 ## Quick start
 
+**Windows:** download `ATG-Panel-Setup-<version>.exe` from the [latest release](https://github.com/atg06/atg-panel/releases/latest) and run it.
+
+**From source** (Node.js 18 or newer, no `npm install` needed). The package is not on npm, so do not use `npx atg-panel`: that name could be taken by someone else.
+
 ```
-npx atg-panel                                          # the clean panel with live GPU/CPU/RAM sensors, in its own app window (Edge/Chrome/Brave)
-npx atg-panel --edit                                   # open the editor (design tools) instead; the panel has an Edit button (or press E)
-npx atg-panel --browser                                # open as a normal browser tab instead
-npx atg-panel --fullscreen                             # full-screen window, e.g. on a second monitor (F11 leaves it)
-npx atg-panel --presentmon "C:\Tools\PresentMon.exe"   # real FPS, 1% and 0.1% lows (experimental)
-npx atg-panel --lhm http://127.0.0.1:8085/data.json    # CPU temperature, fans, AMD/Intel GPU (LibreHardwareMonitor)
-npx atg-panel --lan                                    # also show the panel on your phone/tablet (same Wi-Fi)
-npx atg-panel --overlay                                # transparent always-on-top overlay (needs Electron, see overlay/README.md)
+git clone https://github.com/atg06/atg-panel.git
+cd atg-panel
+```
+
+```
+node bin/atg-panel.js                                          # the clean panel with live GPU/CPU/RAM sensors, in its own app window (Edge/Chrome/Brave)
+node bin/atg-panel.js --edit                                   # open the editor (design tools) instead; the panel has an Edit button (or press E)
+node bin/atg-panel.js --browser                                # open as a normal browser tab instead
+node bin/atg-panel.js --fullscreen                             # full-screen window, e.g. on a second monitor (F11 leaves it)
+node bin/atg-panel.js --presentmon "C:\Tools\PresentMon.exe"   # real FPS, 1% and 0.1% lows (experimental)
+node bin/atg-panel.js --lhm http://127.0.0.1:8085/data.json    # CPU temperature, fans, AMD/Intel GPU (LibreHardwareMonitor)
+node bin/atg-panel.js --lan                                    # also show the panel on your phone/tablet (same Wi-Fi)
+node bin/atg-panel.js --overlay                                # transparent always-on-top overlay (needs Electron, see overlay/README.md)
 ```
 
 You can also open `ui/index.html` in a browser: it works with simulated values. The UI is available in **English and Turkish** (EN/TR switch in the top bar; it follows your browser language by default).
@@ -168,15 +177,24 @@ PC kasanızın ekranını (AIO LCD, küçük USB ekran, ikinci monitör, telefon
 
 ## Hızlı başlangıç
 
+**Windows:** [son sürümden](https://github.com/atg06/atg-panel/releases/latest) `ATG-Panel-Setup-<sürüm>.exe` dosyasını indirip çalıştırın.
+
+**Kaynaktan** (Node.js 18 veya üstü, `npm install` gerekmez). Paket npm'de yok, bu yüzden `npx atg-panel` kullanmayın: o adı başkası alabilir.
+
 ```
-npx atg-panel                                          # temiz panel + canlı GPU/CPU/RAM sensörleri, kendi uygulama penceresinde (Edge/Chrome/Brave)
-npx atg-panel --edit                                   # temiz panel yerine editörü (tasarım araçları) açar; panelde Düzenle düğmesi var (ya da E tuşu)
-npx atg-panel --browser                                # bunun yerine normal tarayıcı sekmesinde aç
-npx atg-panel --fullscreen                             # tam ekran pencere, örn. ikinci monitörde (F11 ile çıkılır)
-npx atg-panel --presentmon "C:\Tools\PresentMon.exe"   # gerçek FPS, %1 ve %0.1 low (deneysel)
-npx atg-panel --lhm http://127.0.0.1:8085/data.json    # CPU sıcaklığı, fan, AMD/Intel GPU (LibreHardwareMonitor)
-npx atg-panel --lan                                    # paneli telefon/tablette de göster (aynı Wi-Fi)
-npx atg-panel --overlay                                # şeffaf, hep üstte overlay (Electron gerekir, bkz. overlay/README.md)
+git clone https://github.com/atg06/atg-panel.git
+cd atg-panel
+```
+
+```
+node bin/atg-panel.js                                          # temiz panel + canlı GPU/CPU/RAM sensörleri, kendi uygulama penceresinde (Edge/Chrome/Brave)
+node bin/atg-panel.js --edit                                   # temiz panel yerine editörü (tasarım araçları) açar; panelde Düzenle düğmesi var (ya da E tuşu)
+node bin/atg-panel.js --browser                                # bunun yerine normal tarayıcı sekmesinde aç
+node bin/atg-panel.js --fullscreen                             # tam ekran pencere, örn. ikinci monitörde (F11 ile çıkılır)
+node bin/atg-panel.js --presentmon "C:\Tools\PresentMon.exe"   # gerçek FPS, %1 ve %0.1 low (deneysel)
+node bin/atg-panel.js --lhm http://127.0.0.1:8085/data.json    # CPU sıcaklığı, fan, AMD/Intel GPU (LibreHardwareMonitor)
+node bin/atg-panel.js --lan                                    # paneli telefon/tablette de göster (aynı Wi-Fi)
+node bin/atg-panel.js --overlay                                # şeffaf, hep üstte overlay (Electron gerekir, bkz. overlay/README.md)
 ```
 
 `ui/index.html` dosyasını tarayıcıda açmanız da yeter: simüle değerlerle çalışır, tasarım için idealdir. Arayüz **Türkçe ve İngilizce**'dir (üst çubuktaki EN/TR seçici; varsayılan olarak tarayıcı dilini izler).

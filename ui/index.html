@@ -498,7 +498,7 @@ const TR = {
   'Screen': 'Ekran', 'Edit': 'Düzenle', 'Preview': 'Önizleme', 'Undo': 'Geri al', 'Export': 'Dışa aktar', 'Import': 'İçe aktar', 'Panel window': 'Panel',
   'Opens the panel in its own window. Drag it to your case screen and press F for fullscreen.': 'Paneli kendi penceresinde açar. Kasa ekranına sürükleyip tam ekran için F\'ye basın.',
   'SIMULATED': 'DEMO', 'LIVE': 'CANLI', 'Reading your real sensors': 'Gerçek sensörleriniz okunuyor',
-  'Opened as a file: values are simulated. Run "npx atg-panel" for real sensors.': 'Dosya olarak açıldı: değerler simüle. Gerçek sensörler için "npx atg-panel" çalıştırın.',
+  'Opened as a file: values are simulated. Start ATG Panel (the app, or node bin/atg-panel.js) for real sensors.': 'Dosya olarak açıldı: değerler simüle. Gerçek sensörler için ATG Panel uygulamasını (ya da node bin/atg-panel.js) başlatın.',
   
   'FPS needs Intel PresentMon. Start with: atg-panel --presentmon PATH_TO_PresentMon.exe': 'FPS için Intel PresentMon gerekir. Şöyle başlatın: atg-panel --presentmon PresentMon.exe_YOLU',
   'FPS source: ': 'FPS kaynağı: ',
@@ -1915,7 +1915,7 @@ function setMode(m) { mode = m; $('mEdit').classList.toggle('on', m === 'edit');
 $('mEdit').onclick = () => setMode('edit'); $('mPrev').onclick = () => setMode('preview');
 document.querySelectorAll('#right .tabs button').forEach((b) => b.onclick = () => { document.querySelectorAll('#right .tabs button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + b.dataset.p)); });
 $('mode').textContent = LIVE ? 'LIVE' : 'SIMULATED'; $('mode').className = 'pill ' + (LIVE ? 'live' : 'sim');
-$('mode').title = LIVE ? 'Reading your real sensors' : 'Opened as a file: values are simulated. Run "npx atg-panel" for real sensors.';
+$('mode').title = LIVE ? 'Reading your real sensors' : 'Opened as a file: values are simulated. Start ATG Panel (the app, or node bin/atg-panel.js) for real sensors.';
 window.addEventListener('resize', fit);
 window.addEventListener('storage', (e) => { if (PANEL && !LIVE && e.key === 'atgpanel.current' && e.newValue) { try { useLayout(sanitizeLayout(JSON.parse(e.newValue))); } catch {} } });
 

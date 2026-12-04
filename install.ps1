@@ -28,13 +28,13 @@ else { Warn "nvidia-smi not found / bulunamadi (optional / istege bagli)"; Say "
 # 3) PresentMon (optional: real FPS)
 $pm = Get-Command PresentMon* -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $pm) { $pm = Get-ChildItem -Path "$env:USERPROFILE\Downloads","$env:ProgramFiles\PresentMon","C:\Tools" -Filter "PresentMon*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 }
-if ($pm) { Good "PresentMon: $($pm.Source)$($pm.FullName)"; Say "Kullanim: npx atg-panel --presentmon `"<yol>`"" "Use: npx atg-panel --presentmon `"<path>`"" }
+if ($pm) { Good "PresentMon: $($pm.Source)$($pm.FullName)"; Say "Kullanim: node bin/atg-panel.js --presentmon `"<yol>`"" "Use: node bin/atg-panel.js --presentmon `"<path>`"" }
 else { Warn "PresentMon not found / bulunamadi (optional / istege bagli)"; Say "Gercek FPS ve 1% low icin: https://github.com/GameTechDev/PresentMon/releases" "For real FPS and 1% lows: https://github.com/GameTechDev/PresentMon/releases" }
 
 # 4) LibreHardwareMonitor + Remote Web Server (optional: CPU temp, fans)
 $lhmUp = $false
 try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:8085/data.json; if ($r.StatusCode -eq 200) { $lhmUp = $true } } catch {}
-if ($lhmUp) { Good "LibreHardwareMonitor web server answers on port 8085"; Say "Kullanim: npx atg-panel --lhm http://127.0.0.1:8085/data.json" "Use: npx atg-panel --lhm http://127.0.0.1:8085/data.json" }
+if ($lhmUp) { Good "LibreHardwareMonitor web server answers on port 8085"; Say "Kullanim: node bin/atg-panel.js --lhm http://127.0.0.1:8085/data.json" "Use: node bin/atg-panel.js --lhm http://127.0.0.1:8085/data.json" }
 else {
   Warn "LibreHardwareMonitor web server not reachable on 8085 / 8085 portunda yanit yok (optional / istege bagli)"
   Say "Indirin: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases  ->  yonetici olarak acin  ->  Options > Remote Web Server > Run  (port 8085)" "Download it, run as administrator, then Options > Remote Web Server > Run (port 8085)."
@@ -57,8 +57,8 @@ if ($ok -and -not $NoDownload -and $missing.Count -gt 0) {
 Write-Host ""
 if ($ok) {
   Write-Host "Start / Baslat:" -ForegroundColor Cyan
-  Write-Host "    npx atg-panel                      (or inside this folder: npm start)"
-  Write-Host "    npx atg-panel --presentmon `"C:\Tools\PresentMon.exe`" --lhm http://127.0.0.1:8085/data.json"
+  Write-Host "    node bin/atg-panel.js              (inside this folder; or: npm start)"
+  Write-Host "    node bin/atg-panel.js --presentmon `"C:\Tools\PresentMon.exe`" --lhm http://127.0.0.1:8085/data.json"
 } else { Write-Host "Fix the red items first, then run this again. / Once kirmizi maddeleri duzeltin, sonra tekrar calistirin." -ForegroundColor Red }
 
 if ($ok -and $Shortcut) { & "$PSScriptRoot\tools\create-shortcut.ps1" }

@@ -14,4 +14,4 @@ warn "PresentMon and the real-hardware paths target Windows / PresentMon ve gerc
 say "FPS icin: https://github.com/GameTechDev/PresentMon/releases" "For FPS: https://github.com/GameTechDev/PresentMon/releases"
 if command -v curl >/dev/null 2>&1 && curl -fsS -m 2 http://127.0.0.1:8085/data.json >/dev/null 2>&1; then good "LibreHardwareMonitor web server on 8085"; else warn "LibreHardwareMonitor web server not reachable on 8085 (optional)"; say "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases  (Options > Remote Web Server > Run)" "Run it as admin and enable Options > Remote Web Server (port 8085)."; fi
 echo
-if [ $ok = 1 ]; then echo "Start / Baslat:  npx atg-panel   (or: npm start)"; else echo "Fix the [ !! ] items, then run again. / [ !! ] maddelerini duzeltip tekrar calistirin."; fi
+if [ $ok = 1 ]; then echo "Start / Baslat:  node bin/atg-panel.js   (or: npm start)"; else echo "Fix the [ !! ] items, then run again. / [ !! ] maddelerini duzeltip tekrar calistirin."; fi
