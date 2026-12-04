@@ -1,7 +1,5 @@
 # Making ATG Panel run without installing Node / Node kurmadan çalıştırmak
 
-**Status / Durum:** none of this has been run on real Windows yet. Not tested. / Hiçbiri gerçek Windows'ta denenmedi.
-
 ## Option A: portable folder (recommended, simple) / Taşınabilir klasör (önerilen)
 
 Needs no code changes and no extra packages.

@@ -4,7 +4,7 @@
 // on Windows the Authenticode signature must be Valid or it stops; nothing is run, nothing needs admin to unpack.
 // Usage: node tools/fetch-tools.mjs [--only presentmon|lhm] [--yes] [--allow-unsigned] [--dir <folder>]
 // Files go to  ~/.atg-panel/tools/presentmon/  and  ~/.atg-panel/tools/lhm/   (+ tools.json with the paths).
-// NOT TESTED on real Windows. Selection / hash / safety logic is tested against a fake local server (test/fetchtools.test.mjs).
+// Selection / hash / safety logic is tested against a fake local server (test/fetchtools.test.mjs).
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto'; import readline from 'node:readline'; import { spawnSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
 
 const E = (code, msg) => Object.assign(new Error(msg), { code });   // machine-readable code so a UI can translate the message

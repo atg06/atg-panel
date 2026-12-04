@@ -1,4 +1,4 @@
-// ATG Panel overlay: transparent, click-through, always-on-top window (EXPERIMENTAL, NOT tested on real Windows/games yet).
+// ATG Panel overlay: transparent, click-through, always-on-top window (experimental).
 // Ways back to the normal panel window: Ctrl+Alt+P, the tray icon menu, the small button that appears when the mouse rests in the top-right corner for a moment,
 // and the panel's own "Panel | In game" switch. Exit codes tell the server what to do: 0 = closed, 10 = back to the panel, 11 = quit everything.
 const { app, BrowserWindow, globalShortcut, screen, ipcMain, Tray, Menu, nativeImage } = require('electron');

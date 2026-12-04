@@ -1,5 +1,5 @@
 # Removes the desktop shortcuts and the launcher files created by create-shortcut.ps1 (and stops a running panel).
-# create-shortcut.ps1 ile olusturulan kisayollari ve baslatici dosyalari siler.   NOT TESTED on real Windows yet.
+# create-shortcut.ps1 ile olusturulan kisayollari ve baslatici dosyalari siler.
 $desktop = [Environment]::GetFolderPath('Desktop')
 foreach ($n in 'ATG Panel.lnk', ('ATG Panel Edit' + [char]0x00F6 + 'r.lnk'), 'ATG Panel (overlay).lnk') { $p = Join-Path $desktop $n; if (Test-Path $p) { Remove-Item $p -Force; Write-Host "Removed / Silindi: $n" } }
 & "$PSScriptRoot\stop-panel.ps1"

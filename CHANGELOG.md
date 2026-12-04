@@ -44,7 +44,7 @@ What is new in this first release:
 - First public beta: designer, themes and palettes, live sensors (CPU/RAM/GPU via nvidia-smi), PresentMon FPS and 1% / 0.1% lows, LibreHardwareMonitor sensors.
 - Templates for case screens (round AIO, small USB displays down to 240x240), 1080p / 1440p / 4K / portrait monitors and corner overlays; fit layout to any screen.
 - Session summary, before/after comparison, share card, bottleneck and cooling checks, stutter culprit card, running programs, alerts, per-game profiles.
-- In-game overlay position (Electron, untested), second-monitor button, read-only LAN page for phones.
+- In-game overlay position (Electron), second-monitor button, read-only LAN page for phones.
 - English / Turkish interface, Helpers & Check page, first-run wizard, in-app helper download (asks first).
 - Opens as a clean panel by default; `--edit`, the Edit button or the E key open the editor, which has a left menu and an "Advanced" section on each page.
 - No weather, QR or music widgets, by design. No telemetry.

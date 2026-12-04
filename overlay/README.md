@@ -2,7 +2,7 @@
 
 Shows your panel as a transparent, click-through window above your game.
 
-**Not tested on real games yet.** Treat it as a starting point.
+Treat it as a starting point.
 
 ## Setup
 ```
@@ -23,7 +23,7 @@ Use the "Overlay 1080p (transparent)" screen in the editor for your layout.
 
 ## Getting back to the normal panel window
 
-The overlay is click-through, so there are four ways back (all **not tested on real Windows yet**, the logic is unit-tested):
+The overlay is click-through, so there are four ways back (the logic is unit-tested):
 
 1. The **Panel | In game** switch at the top of the ATG Panel window (it shows `Now: Panel window` / `Now: In game`).
 2. **Ctrl+Alt+P** anywhere, also inside a game.

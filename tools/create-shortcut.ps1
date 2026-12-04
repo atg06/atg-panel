@@ -1,5 +1,5 @@
 # Creates desktop shortcuts with the ATG icon: "ATG Panel" (the clean panel), "ATG Panel Editor" (design tools) and "ATG Panel (overlay)".
-# The panel starts with NO console window and opens in its own app window (Edge, Chrome or Brave); closing that window stops the program.   NOT TESTED on real Windows yet.
+# The panel starts with NO console window and opens in its own app window (Edge, Chrome or Brave); closing that window stops the program.
 # Masaustune "ATG Panel" kisayolu olusturur (konsol penceresi acilmaz, tarayici kendisi acilir).
 #   powershell -ExecutionPolicy Bypass -File tools\create-shortcut.ps1 [-Overlay] [-PresentMon "C:\Tools\PresentMon.exe"] [-Lhm "http://127.0.0.1:8085/data.json"]
 param([switch]$Overlay, [string]$PresentMon = "", [string]$Lhm = "")

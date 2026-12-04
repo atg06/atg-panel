@@ -1,4 +1,4 @@
-# Starts ATG Panel automatically when you sign in to Windows (hidden, no console window).   NOT TESTED on real Windows yet.
+# Starts ATG Panel automatically when you sign in to Windows (hidden, no console window).
 # Windows acilisinda ATG Panel'i otomatik baslatir (gizli, konsol penceresi yok).
 #   powershell -ExecutionPolicy Bypass -File tools\autostart-on.ps1 [-Overlay] [-OpenBrowser] [-PresentMon "C:\Tools\PresentMon.exe"] [-Lhm "http://127.0.0.1:8085/data.json"]
 # By default no window is opened at sign-in (add -OpenBrowser to open the panel's own app window). Later use the desktop shortcut.

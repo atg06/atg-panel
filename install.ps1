@@ -2,7 +2,6 @@
 # download them from the official GitHub Releases, but ONLY after you say yes (file, URL, size shown; SHA-256 and signature checked).
 #   powershell -ExecutionPolicy Bypass -File install.ps1 [-Yes] [-Only presentmon|lhm] [-NoDownload] [-AllowUnsigned] [-Shortcut]
 # ATG Panel - ortam kontrolu. Once KONTROL eder; eksik PresentMon / LibreHardwareMonitor'u resmi GitHub Releases'ten SADECE onayinizla indirir.
-# NOT TESTED on real Windows yet. / Windows'ta henuz test edilmedi.
 param([switch]$Shortcut, [switch]$Yes, [ValidateSet('presentmon','lhm')][string]$Only, [switch]$NoDownload, [switch]$AllowUnsigned)
 $ok = $true
 function Say($tr, $en) { Write-Host "    $tr" ; Write-Host "    $en" -ForegroundColor DarkGray }

@@ -1,5 +1,5 @@
 # Turns off the ATG Panel autostart (removes the Startup shortcut and its launcher). Your layouts and sessions are kept.
-# ATG Panel otomatik baslatmasini kapatir. Duzenleriniz ve oturumlariniz korunur.   NOT TESTED on real Windows yet.
+# ATG Panel otomatik baslatmasini kapatir. Duzenleriniz ve oturumlariniz korunur.
 $ErrorActionPreference = 'Stop'
 $startup = [Environment]::GetFolderPath('Startup')
 $lnk = Join-Path $startup 'ATG Panel (autostart).lnk'

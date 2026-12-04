@@ -5,7 +5,7 @@
 
 **English** | [Türkçe](#tr)
 
-> **Beta.** Real-hardware paths (PresentMon, LibreHardwareMonitor, overlay) are not yet tested on real Windows machines. Expect rough edges and please report them.
+> **Beta.** Expect rough edges and please report them.
 > **Games with anti-cheat:** the in-game overlay and PresentMon can be flagged by some anti-cheat systems (e.g. Vanguard, EasyAntiCheat, BattlEye). Use the overlay at your own risk and check the game's rules. The game must run in **borderless windowed** mode, otherwise overlays are hidden. The normal panel window / second monitor / phone screen does not touch the game.
 
 Design the screen on your PC case (AIO LCD, small USB display, second monitor, phone) and an in-game HUD, with a drag-and-drop editor, harmonious colour palettes and live sensors. After the game it tells you **why it stuttered**. Free, open source, runs only on your computer: no cloud, no account, no telemetry.
@@ -75,7 +75,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1            # asks first
 powershell -ExecutionPolicy Bypass -File install.ps1 -Only presentmon -Yes
 ```
 
-How the download is kept safe: official GitHub Releases only (`GameTechDev/PresentMon`, `LibreHardwareMonitor/LibreHardwareMonitor`), HTTPS with normal certificate checks, the file name, URL and size are shown before anything is fetched, the SHA-256 is compared with the value GitHub publishes for the release, and the Windows (Authenticode) signature must be valid or the file is deleted. Files go to `%USERPROFILE%\.atg-panel\tools\` (no admin needed to unpack) and their paths to `tools.json` there. **PresentMon** needs administrator rights or membership in the *Performance Log Users* group. **LibreHardwareMonitor** needs administrator rights for its sensor driver; then turn on *Options > Remote Web Server > Run* yourself (we do not edit its settings). Windows-only and **not tested on real Windows yet**; the selection and hash logic is tested against a fake local server. Thanks to these projects: see [THIRD-PARTY.md](THIRD-PARTY.md). `install.sh` only checks.
+How the download is kept safe: official GitHub Releases only (`GameTechDev/PresentMon`, `LibreHardwareMonitor/LibreHardwareMonitor`), HTTPS with normal certificate checks, the file name, URL and size are shown before anything is fetched, the SHA-256 is compared with the value GitHub publishes for the release, and the Windows (Authenticode) signature must be valid or the file is deleted. Files go to `%USERPROFILE%\.atg-panel\tools\` (no admin needed to unpack) and their paths to `tools.json` there. **PresentMon** needs administrator rights or membership in the *Performance Log Users* group. **LibreHardwareMonitor** needs administrator rights for its sensor driver; then turn on *Options > Remote Web Server > Run* yourself (we do not edit its settings). Windows-only; the selection and hash logic is also tested against a fake local server. Thanks to these projects: see [THIRD-PARTY.md](THIRD-PARTY.md). `install.sh` only checks.
 
 ## Desktop shortcut (Windows)
 
@@ -83,9 +83,9 @@ How the download is kept safe: official GitHub Releases only (`GameTechDev/Prese
 powershell -ExecutionPolicy Bypass -File tools\create-shortcut.ps1
 ```
 
-Creates three shortcuts on your desktop with the ATG icon: **ATG Panel** (the clean panel, nothing else on screen), **ATG Panel Editor** (the design tools) and **ATG Panel (overlay)**. In the panel, move the mouse and a small **Edit** button appears for two seconds (or press **E**); in the editor, **Back to panel** returns. The first time you start it, a short setup wizard runs in the editor, then you land on the clean panel. The panel starts without a console window and opens in its own app window (Edge, Chrome or Brave, no tabs or address bar); closing that window stops the program. Without any of those browsers it falls back to your default browser. It uses a stable address (port 47821, or a free one if busy), so the browser keeps your settings. The window is a separate browser profile, so it never touches your own browsing. Add `-PresentMon "C:\Tools\PresentMon.exe" -Lhm http://127.0.0.1:8085/data.json` to include real sensors. Stop it with `tools\stop-panel.ps1`, remove everything with `tools\remove-shortcut.ps1` (your layouts are kept). **Not tested on real Windows yet.** No Node installed? See [docs/BUILD-EXE.md](docs/BUILD-EXE.md) for a portable folder.
+Creates three shortcuts on your desktop with the ATG icon: **ATG Panel** (the clean panel, nothing else on screen), **ATG Panel Editor** (the design tools) and **ATG Panel (overlay)**. In the panel, move the mouse and a small **Edit** button appears for two seconds (or press **E**); in the editor, **Back to panel** returns. The first time you start it, a short setup wizard runs in the editor, then you land on the clean panel. The panel starts without a console window and opens in its own app window (Edge, Chrome or Brave, no tabs or address bar); closing that window stops the program. Without any of those browsers it falls back to your default browser. It uses a stable address (port 47821, or a free one if busy), so the browser keeps your settings. The window is a separate browser profile, so it never touches your own browsing. Add `-PresentMon "C:\Tools\PresentMon.exe" -Lhm http://127.0.0.1:8085/data.json` to include real sensors. Stop it with `tools\stop-panel.ps1`, remove everything with `tools\remove-shortcut.ps1` (your layouts are kept). No Node installed? See [docs/BUILD-EXE.md](docs/BUILD-EXE.md) for a portable folder.
 
-**Start with Windows (optional):** `powershell -ExecutionPolicy Bypass -File tools\autostart-on.ps1` puts a hidden shortcut in your Startup folder (add `-Overlay` for the in-game overlay, `-OpenBrowser` to open the browser at sign-in). Turn it off with `tools\autostart-off.ps1`. Not tested on real Windows yet.
+**Start with Windows (optional):** `powershell -ExecutionPolicy Bypass -File tools\autostart-on.ps1` puts a hidden shortcut in your Startup folder (add `-Overlay` for the in-game overlay, `-OpenBrowser` to open the browser at sign-in). Turn it off with `tools\autostart-off.ps1`.
 
 Theme gallery website (GitHub Pages): `docs-site/`, published by `.github/workflows/pages.yml`.
 
@@ -126,8 +126,7 @@ If you need deep diagnostics or overclocking, use those tools. ATG Panel is the 
 
 ## Honest limits
 
-- **Not tested on real Windows hardware yet:** PresentMon FPS, the LibreHardwareMonitor parser (tested only against sample data), `nvidia-smi` parsing, the PowerShell queries (disk, hardware info, running programs), PCIe link and per-core readings. Field names follow Microsoft's and NVIDIA's documentation. Please open an issue with what you see.
-- **The Electron overlay has never been run.** The game must be in **borderless windowed** mode; exclusive-fullscreen games usually hide overlays.
+- **Overlay:** the game must be in **borderless windowed** mode; exclusive-fullscreen games usually hide overlays.
 - **Anti-cheat:** some online games dislike overlays or PresentMon. Using them is your own responsibility; check the game's rules.
 - The phone link is a URL only (no QR code). There is no weather or now-playing music widget by design.
 - The XMP/EXPO warning can be a false alarm on some systems (Windows reports speeds differently).
@@ -164,7 +163,7 @@ MIT. Made under the ATG name.
 
 PC kasanızın ekranını (AIO LCD, küçük USB ekran, ikinci monitör, telefon) ve oyun içi HUD'u sürükle-bırak editörle, uyumlu renk paletleriyle ve canlı sensörlerle tasarlayın. Oyundan sonra **neden takıldığını** söyler. Ücretsiz, açık kaynak, yalnızca kendi bilgisayarınızda çalışır: bulut yok, hesap yok, veri toplama yok.
 
-> **Beta.** Gerçek donanım yolları (PresentMon, LibreHardwareMonitor, overlay) gerçek Windows makinelerinde henüz test edilmedi. Pürüzler olabilir, lütfen bildirin.
+> **Beta.** Pürüzler olabilir, lütfen bildirin.
 > **Anti-cheat'li oyunlar:** oyun içi overlay ve PresentMon bazı anti-cheat sistemlerince (ör. Vanguard, EasyAntiCheat, BattlEye) sorun sayılabilir. Overlay'i kendi sorumluluğunuzla kullanın, oyunun kurallarına bakın. Oyun **borderless windowed** (çerçevesiz pencere) modunda olmalı, yoksa overlay görünmez. Normal panel penceresi / ikinci monitör / telefon ekranı oyuna dokunmaz.
 
 ## Hızlı başlangıç
@@ -232,7 +231,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1            # önce sorar
 powershell -ExecutionPolicy Bypass -File install.ps1 -Only presentmon -Yes
 ```
 
-İndirme nasıl güvenli tutulur: yalnızca resmi GitHub Releases (`GameTechDev/PresentMon`, `LibreHardwareMonitor/LibreHardwareMonitor`), normal sertifika denetimli HTTPS, bir şey indirilmeden önce dosya adı, adres ve boyut gösterilir, SHA-256 değeri GitHub'ın yayımladığı değerle karşılaştırılır, Windows (Authenticode) imzası geçerli değilse dosya silinir. Dosyalar `%USERPROFILE%\.atg-panel\tools\` altına (açmak için yönetici gerekmez), yolları oradaki `tools.json` dosyasına yazılır. **PresentMon** yönetici hakkı veya *Performance Log Users* grubuna üyelik ister. **LibreHardwareMonitor** sensör sürücüsü için yönetici hakkı ister; sonra *Options > Remote Web Server > Run* ayarını kendiniz açın (ayarlarını biz değiştirmiyoruz). Yalnızca Windows için ve **gerçek Windows'ta henüz test edilmedi**; seçim ve hash mantığı sahte yerel sunucuyla test edildi. Bu projelere teşekkürler: [THIRD-PARTY.md](THIRD-PARTY.md). `install.sh` yalnızca kontrol eder.
+İndirme nasıl güvenli tutulur: yalnızca resmi GitHub Releases (`GameTechDev/PresentMon`, `LibreHardwareMonitor/LibreHardwareMonitor`), normal sertifika denetimli HTTPS, bir şey indirilmeden önce dosya adı, adres ve boyut gösterilir, SHA-256 değeri GitHub'ın yayımladığı değerle karşılaştırılır, Windows (Authenticode) imzası geçerli değilse dosya silinir. Dosyalar `%USERPROFILE%\.atg-panel\tools\` altına (açmak için yönetici gerekmez), yolları oradaki `tools.json` dosyasına yazılır. **PresentMon** yönetici hakkı veya *Performance Log Users* grubuna üyelik ister. **LibreHardwareMonitor** sensör sürücüsü için yönetici hakkı ister; sonra *Options > Remote Web Server > Run* ayarını kendiniz açın (ayarlarını biz değiştirmiyoruz). Yalnızca Windows için; seçim ve hash mantığı ayrıca sahte yerel sunucuyla test edildi. Bu projelere teşekkürler: [THIRD-PARTY.md](THIRD-PARTY.md). `install.sh` yalnızca kontrol eder.
 
 ## Masaüstü kısayolu (Windows)
 
@@ -240,9 +239,9 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -Only presentmon -Yes
 powershell -ExecutionPolicy Bypass -File tools\create-shortcut.ps1
 ```
 
-Masaüstüne ATG simgeli üç kısayol koyar: **ATG Panel** (temiz panel, ekranda başka bir şey yok), **ATG Panel Editör** (tasarım araçları) ve **ATG Panel (overlay)**. Panelde fareyi oynatınca iki saniyeliğine küçük bir **Düzenle** düğmesi çıkar (ya da **E** tuşu); editörde **Panele dön** geri götürür. İlk açılışta kısa bir kurulum sihirbazı editörde çalışır, sonra temiz panele geçersiniz. Panel konsol penceresi açmadan başlar ve kendi uygulama penceresinde açılır (Edge, Chrome veya Brave; sekme ve adres çubuğu yok); pencereyi kapatınca program da durur. Bu tarayıcılardan hiçbiri yoksa varsayılan tarayıcınıza düşer. Sabit bir adres kullanır (47821 portu, doluysa boş bir port), böylece tarayıcı ayarlarınızı hatırlar. Pencere ayrı bir tarayıcı profilidir, kendi gezintinize dokunmaz. Gerçek sensörler için `-PresentMon "C:\Tools\PresentMon.exe" -Lhm http://127.0.0.1:8085/data.json` ekleyin. Kapatmak için `tools\stop-panel.ps1`, kaldırmak için `tools\remove-shortcut.ps1` (düzenleriniz korunur). **Gerçek Windows'ta henüz test edilmedi.** Node kurulu değilse taşınabilir klasör için [docs/BUILD-EXE.md](docs/BUILD-EXE.md).
+Masaüstüne ATG simgeli üç kısayol koyar: **ATG Panel** (temiz panel, ekranda başka bir şey yok), **ATG Panel Editör** (tasarım araçları) ve **ATG Panel (overlay)**. Panelde fareyi oynatınca iki saniyeliğine küçük bir **Düzenle** düğmesi çıkar (ya da **E** tuşu); editörde **Panele dön** geri götürür. İlk açılışta kısa bir kurulum sihirbazı editörde çalışır, sonra temiz panele geçersiniz. Panel konsol penceresi açmadan başlar ve kendi uygulama penceresinde açılır (Edge, Chrome veya Brave; sekme ve adres çubuğu yok); pencereyi kapatınca program da durur. Bu tarayıcılardan hiçbiri yoksa varsayılan tarayıcınıza düşer. Sabit bir adres kullanır (47821 portu, doluysa boş bir port), böylece tarayıcı ayarlarınızı hatırlar. Pencere ayrı bir tarayıcı profilidir, kendi gezintinize dokunmaz. Gerçek sensörler için `-PresentMon "C:\Tools\PresentMon.exe" -Lhm http://127.0.0.1:8085/data.json` ekleyin. Kapatmak için `tools\stop-panel.ps1`, kaldırmak için `tools\remove-shortcut.ps1` (düzenleriniz korunur). Node kurulu değilse taşınabilir klasör için [docs/BUILD-EXE.md](docs/BUILD-EXE.md).
 
-**Windows ile başlat (isteğe bağlı):** `powershell -ExecutionPolicy Bypass -File tools\autostart-on.ps1` Başlangıç klasörüne gizli bir kısayol koyar (oyun içi overlay için `-Overlay`, açılışta tarayıcıyı açmak için `-OpenBrowser`). Kapatmak için `tools\autostart-off.ps1`. Gerçek Windows'ta henüz test edilmedi.
+**Windows ile başlat (isteğe bağlı):** `powershell -ExecutionPolicy Bypass -File tools\autostart-on.ps1` Başlangıç klasörüne gizli bir kısayol koyar (oyun içi overlay için `-Overlay`, açılışta tarayıcıyı açmak için `-OpenBrowser`). Kapatmak için `tools\autostart-off.ps1`.
 
 Tema galerisi sitesi (GitHub Pages): `docs-site/`, `.github/workflows/pages.yml` ile yayınlanır.
 
@@ -272,8 +271,7 @@ Yukarıdaki İngilizce tabloya bakın. Özet: derin teşhis ve ayrıntılı sens
 
 ## Dürüst sınırlar
 
-- **Gerçek Windows donanımında henüz test edilmedi:** PresentMon FPS, LibreHardwareMonitor ayrıştırıcısı (yalnızca örnek veriyle denendi), `nvidia-smi` ayrıştırma, PowerShell sorguları (disk, donanım bilgisi, çalışan programlar), PCIe bağlantısı ve çekirdek başına yük. Alan adları Microsoft ve NVIDIA belgelerine göre yazıldı. Gördüğünüz sonucu issue olarak bildirin.
-- **Electron overlay hiç çalıştırılmadı.** Oyun **borderless windowed** (çerçevesiz pencere) modunda olmalı; özel tam ekran (exclusive) oyunlar overlay'i genelde gizler.
+- **Overlay:** oyun **borderless windowed** (çerçevesiz pencere) modunda olmalı; özel tam ekran (exclusive) oyunlar overlay'i genelde gizler.
 - **Anti-cheat:** bazı online oyunlar overlay ya da PresentMon sevmez. Kullanım sorumluluğu size aittir; oyunun kurallarına bakın.
 - Telefon bağlantısı yalnızca URL'dir (QR kod yok). Hava durumu ve çalan müzik widget'ı bilerek yoktur.
 - XMP/EXPO uyarısı bazı sistemlerde yanlış alarm verebilir (Windows hızları farklı bildirir).
