@@ -14,7 +14,7 @@ Design the screen on your PC case (AIO LCD, small USB display, second monitor, p
 
 **Windows:** download `ATG-Panel-Setup-<version>.exe` from the [latest release](https://github.com/atg06/atg-panel/releases/latest) and run it.
 
-**From source** (Node.js 18 or newer, no `npm install` needed). The package is not on npm, so do not use `npx atg-panel`: that name could be taken by someone else.
+**From source** (Node.js 18 or newer, no `npm install` needed). We have no npm account, so the package is not on npm. Do not use `npx atg-panel`: a package with that name there is not ours. Install only from this GitHub repository.
 
 ```
 git clone https://github.com/atg06/atg-panel.git
@@ -179,7 +179,7 @@ PC kasanızın ekranını (AIO LCD, küçük USB ekran, ikinci monitör, telefon
 
 **Windows:** [son sürümden](https://github.com/atg06/atg-panel/releases/latest) `ATG-Panel-Setup-<sürüm>.exe` dosyasını indirip çalıştırın.
 
-**Kaynaktan** (Node.js 18 veya üstü, `npm install` gerekmez). Paket npm'de yok, bu yüzden `npx atg-panel` kullanmayın: o adı başkası alabilir.
+**Kaynaktan** (Node.js 18 veya üstü, `npm install` gerekmez). npm hesabımız yok, paket npm'de değil. `npx atg-panel` kullanmayın: orada bu adla bir paket varsa bizim değil. Yalnızca bu GitHub reposundan kurun.
 
 ```
 git clone https://github.com/atg06/atg-panel.git
