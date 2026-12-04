@@ -1,7 +1,7 @@
 ; ATG Panel installer (Inno Setup 6). Built by installer\build.ps1 or the GitHub "release" workflow.
 ; Installs for the current user only (no administrator needed), brings its own Node.js, adds Start menu / desktop shortcuts and an uninstaller.
 #ifndef AppVer
-  #define AppVer "0.1.0"
+  #define AppVer "0.1.1"
 #endif
 [Setup]
 AppId={{6E0B7E64-3C1D-4D0B-9C7A-A7C4E2B1F0D9}

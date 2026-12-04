@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1.0 — first release
+## 0.1.1 — first release
+
+0.1.0 was tagged but never published: its installer build stopped on a test hang. 0.1.1 is the same code plus these fixes:
+
+- Tests no longer hang on Windows, and they run on Node 20 there too.
+- CI and release jobs now stop after a time limit instead of running for hours.
+- Release notes show only the released version's changes.
+
+What is new in this first release:
 
 - **Sensor service:** one Windows permission (one UAC prompt) installs a small service that runs at sign-in with administrator rights.
   - After that, temperatures, fan speeds and voltages work without further prompts.
