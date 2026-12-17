@@ -4,5 +4,5 @@
   "private": true,
   "main": "main.js",
   "description": "Transparent always-on-top overlay for ATG Panel",
-  "devDependencies": { "electron": "^33.0.0" }
+  "devDependencies": { "electron": "^45.8.1" }
 }
