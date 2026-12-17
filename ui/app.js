@@ -528,9 +528,11 @@ function hudRefresh() { if (!HUDPV || !HUDPV.st.isConnected) return; HUDPV.st.qu
 
 /* ---- parametric templates: pick a layout class from the screen shape, scale a design space to the screen ---- */
 const aspectClass = (W, H, round) => (round ? 'square' : H / W > 1.5 ? 'portrait' : W / H < 1.3 ? 'square' : W / H >= 2.5 ? 'wide' : W <= 560 ? 'small' : W >= 1600 ? 'monitor' : 'normal');
-function dsp(dw, dh, W, H) {
-  const s = Math.min(W / dw, H / dh), ox = (W - dw * s) / 2, oy = (H - dh * s) / 2;
-  return (type, x, y, w, h, extra = {}) => mk(type, Math.round(ox + x * s), Math.round(oy + y * s), Math.max(4, Math.round(w * s)), Math.max(4, Math.round(h * s)), extra);
+function dsp(dw, dh, W, H, stretch) {
+  const s = Math.min(W / dw, H / dh);
+  // stretch: spare room on one axis is shared out (cards get taller/wider) so a panel window is filled, not letterboxed
+  const sx = stretch ? Math.min(W / dw, s * 1.4) : s, sy = stretch ? Math.min(H / dh, s * 1.9) : s, ox = (W - dw * sx) / 2, oy = (H - dh * sy) / 2;
+  return (type, x, y, w, h, extra = {}) => mk(type, Math.round(ox + x * sx), Math.round(oy + y * sy), Math.max(4, Math.round(w * sx)), Math.max(4, Math.round(h * sy)), extra);
 }
 function devFor(dk, def) { const k = DEV[dk] && !DEV[dk].overlay ? dk : def; return { k, d: DEV[k] }; }
 const IN = (extra = {}) => ({ align: 'center', inline: true, ...extra });
@@ -640,8 +642,29 @@ function hudWidgets(cls, d) {
   ];
 }
 hudWidgets.portrait = true;
+/* White cards for tall windows (rotated monitors): one column of wide cards, two small cards per row */
+function cardsTall(d) {
+  const P = dsp(800, 1320, d.w, d.h, true), C = (x, y, w, h, label) => P('frame', x, y, w, h, { label: label || '', role: 'muted', opts: { style: 'card' } });
+  const Side = (x, y, src, label, role) => P('number', x, y, 124, 70, { src, label, role: role || 'text', fs: 0.82, opts: { align: 'center' } });
+  const B = (x, y, w, src, label) => P('bar', x, y, w, 38, { src, label, role: 'primary' });
+  const Ns = (x, y, w, h, src, label, role) => P('number', x, y, w, h, { src, label, role: role || 'text', opts: IN({ align: 'left' }) });
+  const hw = (y0, part, a, b, c, e, tile, lbl, g1, g2) => [C(10, y0, 780, 300, lbl), P('hwname', 34, y0 + 52, 730, 34, { label: '', role: 'muted', opts: { part } }),
+    Side(40, y0 + 100, a[0], a[1], 'hot'), Side(40, y0 + 190, b[0], b[1]), P('tile', 290, y0 + 125, 220, 118, { src: tile, label: lbl, role: 'primary', fs: 1.3, opts: { style: 'angled' } }), Side(636, y0 + 100, c[0], c[1]), Side(636, y0 + 190, e[0], e[1])];
+  return [
+    ...hw(10, 'cpu', ['cpu_temp', 'TEMP'], ['cpu_power', 'WATT'], ['cpu_vcore', 'VOLT'], ['ram', 'RAM'], 'cpu_load', 'CPU'),
+    ...hw(320, 'gpu', ['gpu_temp', 'TEMP'], ['gpu_power', 'WATT'], ['gpu_clock', 'MHZ'], ['gpu_vram', 'VRAM'], 'gpu_load', 'GPU'),
+    C(10, 630, 780, 150), P('graph', 30, 642, 740, 126, { src: 'cpu_load', label: 'CPU load', role: 'primary' }),
+    C(10, 790, 385, 190, 'FPS'), P('number', 24, 832, 150, 130, { src: 'fps', label: '', fs: 1.1, role: 'text', opts: { align: 'center' } }), P('graph', 180, 832, 200, 130, { src: 'frametime', label: 'Frame time', role: 'primary' }),
+    C(405, 790, 385, 190), P('clock', 425, 806, 345, 158, { role: 'text', opts: { align: 'center' } }),
+    C(10, 990, 385, 190, 'Memory'), B(30, 1040, 345, 'ram', 'RAM'), B(30, 1100, 345, 'gpu_vram', 'VRAM'),
+    C(405, 990, 385, 190, 'Storage'), B(425, 1040, 345, 'disk', 'DISK'), Ns(425, 1096, 345, 40, 'disk_temp', 'SSD °C', 'hot'),
+    C(10, 1190, 385, 120, 'GPU'), B(30, 1226, 345, 'gpu_load', 'GPU load'), B(30, 1266, 345, 'gpu_power', 'GPU power'),
+    C(405, 1190, 385, 120, 'Network'), P('number', 420, 1226, 170, 76, { src: 'net_down_mbps', label: 'DL', role: 'text', opts: { align: 'center' } }), P('number', 600, 1226, 170, 76, { src: 'net_up_mbps', label: 'UL', role: 'text', opts: { align: 'center' } }),
+  ];
+}
 function cardWidgets(cls, d) {
-  if (cls === 'normal') { const P = dsp(800, 480, d.w, d.h), C = (x, y, w, h, label) => P('frame', x, y, w, h, { label: label || '', role: 'muted', opts: { style: 'card' } });
+  if (d.win) { const r = d.w / d.h; if (r < 0.85) return cardsTall(d); cls = r >= 2.2 ? 'wide' : 'normal'; }   // pure aspect-ratio switch: tall -> stacked cards, 4:3..21:9 -> grid (stretched), very wide -> one row
+  if (cls === 'normal') { const P = dsp(800, 480, d.w, d.h, d.win), C = (x, y, w, h, label) => P('frame', x, y, w, h, { label: label || '', role: 'muted', opts: { style: 'card' } });
     const Sd = (x, y, src, label, role) => P('number', x, y, 96, 62, { src, label, role: role || 'text', fs: 0.8, opts: { align: 'center' } });
     const Bb = (x, y, w, src, label) => P('bar', x, y, w, 34, { src, label, role: 'primary' }); return [
     C(10, 10, 385, 300, 'CPU'), P('hwname', 30, 56, 340, 28, { label: '', role: 'muted', opts: { part: 'cpu' } }), Sd(24, 110, 'cpu_temp', 'TEMP', 'hot'), Sd(24, 200, 'cpu_power', 'WATT'), P('tile', 124, 126, 168, 97, { src: 'cpu_load', label: 'CPU', role: 'primary', fs: 1.3, opts: { style: 'angled' } }), Sd(290, 110, 'ram', 'RAM'), Sd(290, 200, 'cpu_vcore', 'VOLT'),
@@ -651,7 +674,7 @@ function cardWidgets(cls, d) {
     C(540, 320, 250, 150), P('clock', 556, 340, 218, 110, { role: 'text', opts: { align: 'center' } }),
   ]; }
   if (cls !== 'wide') return atgWidgets(cls, d);
-  const P = dsp(1920, 480, d.w, d.h), C = (x, y, w, h, label) => P('frame', x, y, w, h, { label: label || '', role: 'muted', opts: { style: 'card' } });
+  const P = dsp(1920, 480, d.w, d.h, d.win), C = (x, y, w, h, label) => P('frame', x, y, w, h, { label: label || '', role: 'muted', opts: { style: 'card' } });
   const Ns = (x, y, w, h, src, label, role) => P('number', x, y, w, h, { src, label, role: role || 'text', opts: IN({ align: 'left' }) });
   const Side = (x, y, src, label, role) => P('number', x, y, 124, 70, { src, label, role: role || 'text', fs: 0.82, opts: { align: 'center' } });
   const B = (x, y, w, src, label) => P('bar', x, y, w, 38, { src, label, role: 'primary' });
@@ -779,6 +802,7 @@ function applyTheme() {
   const T = L.theme, P = T.pal, d = DEV[L.device];
   const s = stage.style;
   ROLES.forEach((r) => s.setProperty('--' + r, P[r]));
+  if (PANEL && /^#[0-9a-f]{6}$/i.test(String(P.bg || ''))) $('area').style.background = P.bg;   // no black bars around the stage: the window takes the theme colour
   { const hx = /^#([0-9a-f]{6})$/i.exec(String(P.bg || '')); stage.classList.toggle('lightbg', !!hx && (parseInt(hx[1].slice(0, 2), 16) * .3 + parseInt(hx[1].slice(2, 4), 16) * .59 + parseInt(hx[1].slice(4), 16) * .11) / 255 > .55); }
   s.setProperty('--font', FONTS[T.font] || FONTS.Clean); s.setProperty('--radius', T.radius + 'px'); s.setProperty('--glow', T.glow);
   const b = $('bgl').style; b.background = ''; b.backgroundColor = ''; b.backgroundImage = ''; b.backgroundSize = '';
@@ -2873,8 +2897,18 @@ openWizard = function () {
 };
 Object.assign(TR, { 'selected to free': 'temizlenmeye seçili', 'What can be cleaned': 'Temizlenebilecekler', 'Nothing to clean right now.': 'Şu an temizlenecek bir şey yok.', 'Your PC, as a live line.': 'Bilgisayarın, canlı bir çizgi olarak.', 'Pick a look.': 'Bir görünüm seç.', 'Welcome.': 'Hoş geldin.', 'Pick a look for your case screen. You can change it any time under Themes.': 'Kasa ekranın için bir görünüm seç. İstediğin zaman Temalar’dan değiştirebilirsin.', 'Everything stays on this PC. Nothing is sent anywhere.': 'Her şey bu bilgisayarda kalır. Hiçbir yere bir şey gönderilmez.', 'Skip for now': 'Şimdilik atla', 'Layout files': 'Düzen dosyaları' });
 /* the screen size is found automatically */
+/* panel window: rebuild a template layout at the window's own size so it fills the window (no letterbox bands) */
+function winFill() {
+  const W = Math.max(320, innerWidth), H = Math.max(200, innerHeight);
+  if (L.device === 'win' && DEV.win && Math.abs(DEV.win.w - W) < 3 && Math.abs(DEV.win.h - H) < 3) return;
+  const old = DEV.win; DEV.win = { name: 'This window', w: W, h: H, win: true };
+  let l = null; try { l = TEMPLATES[L.name]('win'); } catch {}
+  if (!l || l.device !== 'win') { if (old) DEV.win = old; else delete DEV.win; return; }
+  L.widgets = l.widgets.map((w) => ({ ...w, id: rid() })); L.device = 'win'; applyDevice(); renderAll();
+}
 function autoFitDevice() {
   if (!PANEL || !L || L.autofit === false) return; const d = DEV[L.device]; if (!d || d.round || d.overlay) return;
+  if (!QS.has('fix') && TEMPLATES[L.name] && d.w >= 400) { winFill(); return; }
   const ar = innerWidth / Math.max(1, innerHeight); if (Math.abs(Math.log(ar / (d.w / d.h))) < 0.12) return;
   if (QS.has('fix')) return;   // a fixed-size window already has the screen's exact size
   // closest shape first (monitor sizes included), then the size closest to the real screen, so a 16:9 monitor gets 1920x1080 / 1440p / 4K, not 480x272
@@ -2884,7 +2918,7 @@ function autoFitDevice() {
   if (best && Math.abs(Math.log((DEV[best].w / DEV[best].h) / (d.w / d.h))) > 0.7) return;   // a very different shape (bar <-> square or 16:9) would squash the parts on top of each other: keep the layout and let it sit centred
   if (best && best !== L.device) { const o = L.device; fitLayout(o, best); L.device = best; applyDevice(); renderAll(); }
 }
-if (PANEL) { setTimeout(autoFitDevice, 500); let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(autoFitDevice, 700); }); }
+if (PANEL) { setTimeout(autoFitDevice, 150); setTimeout(autoFitDevice, 600); let rz = 0; addEventListener('resize', () => { fit(); clearTimeout(rz); rz = setTimeout(autoFitDevice, 60); }); addEventListener('atg-refit', () => { fit(); autoFitDevice(); }); }
 Object.assign(TR, {
   'Themes': 'Temalar', 'Background features': 'Arka plan özellikleri', 'In game': 'Oyun üstü', 'Helpers': 'Yardımcılar', 'Details': 'Detaylar',
   'Pick a look. One click, nothing else to set up.': 'Bir görünüm seç. Tek tık, başka ayar yok.',
@@ -3282,6 +3316,7 @@ if (!PANEL && !OVERLAY && !PHONE && !QS.has('nowiz')) { let done = false; try { 
 
 window.addEventListener('storage', (e) => { if (e.key === 'atgpanel.lang' && (e.newValue === 'tr' || e.newValue === 'en') && e.newValue !== LANG) { LANG = e.newValue; try { document.documentElement.lang = LANG; renderAll(); } catch {} } });
 Object.assign(TR, { 'Settings': 'Ayarlar', 'Settings (E)': 'Ayarlar (E)', 'Dark HUD': 'Koyu HUD', 'White cards': 'Beyaz kartlar', 'Simple': 'Sade', 'CPU / GPU name': 'CPU / GPU adı', 'Bar LCD 1920×480 (8.8")': 'Şerit LCD 1920×480 (8,8")' });
+{ const eb = document.getElementById('editBtn'); if (eb) { eb.textContent = t('Settings'); eb.title = t('Settings (E)'); } }   // the button is built before this dictionary entry exists
 
 /* fixed-size panel window: it opens at the screen's exact size and snaps back if it gets resized */
 (function fixedPanelWindow() {

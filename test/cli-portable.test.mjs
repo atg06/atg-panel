@@ -7,13 +7,15 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 
 test('OZ-003 portable folder: runs with its own node.exe and has the runtime helper scripts (tools/)', async () => {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'atgp-')), 'atg-panel-portable');
+  // A finished earlier build may already sit in dist/ (that is fine); what must not happen is this run touching it.
+  const repoOut = path.join(root, 'dist', 'atg-panel-portable'), mt = () => (fs.existsSync(repoOut) ? fs.statSync(repoOut).mtimeMs : null), before = mt(), repoFiles = () => (fs.existsSync(repoOut) ? fs.readdirSync(repoOut).sort().join('|') : null), listBefore = repoFiles();
   // This test's own node binary stands in for the Windows node.exe.
   const r = spawnSync(process.execPath, [path.join(root, 'tools', 'make-portable.mjs'), process.execPath, out], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   for (const f of ['node.exe', 'ATG Panel.bat', 'bin/atg-panel.js', 'src/server.js', 'ui/index.html', 'ui/tokens.css', 'ui/app.css', 'ui/app.js', 'package.json', 'LICENSE', 'THIRD-PARTY.md',
     'tools/fetch-tools.mjs', 'tools/toast.ps1', 'tools/tray.ps1', 'tools/grant.ps1', 'tools/fan.ps1', 'tools/sensor-service.ps1', 'tools/stop-panel.ps1']) assert.ok(fs.existsSync(path.join(out, f)), 'missing ' + f);
   assert.ok(!fs.existsSync(path.join(out, 'assets', 'screens')), 'README screenshots are not needed at runtime');
-  assert.ok(!fs.existsSync(path.join(root, 'dist', 'atg-panel-portable')) || out.startsWith(root), 'must not write into the repo when an output folder is given');
+  assert.ok(mt() === before && repoFiles() === listBefore, 'must not write into the repo when an output folder is given');
   // GNU tar has no zip writer but exits 0 with "-a -f x.zip": a tar file named .zip must not be left (or announced) as a zip.
   if (fs.existsSync(out + '.zip')) assert.equal(fs.readFileSync(out + '.zip').subarray(0, 2).toString(), 'PK', 'a .zip that is not a zip');
   if (!/^PK/.test(fs.existsSync(out + '.zip') ? fs.readFileSync(out + '.zip').subarray(0, 2).toString() : '')) assert.match(r.stdout, /Zip not created/);
