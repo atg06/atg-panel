@@ -781,7 +781,22 @@ function fit() {
   const pad = PANEL ? 0 : 56;
   scale = Math.min((A.width - pad) / d.w, (A.height - pad) / d.h, PANEL ? 99 : 2);
   stage.style.transform = `translate(-50%,-50%) scale(${scale})`;
+  if (PANEL) floorText();
 }
+// Readability floor for the desktop window: no text is drawn smaller than ~12 screen px (the design grid is scaled to the window, so tiny design fonts become unreadable on small windows).
+let floorRaf = 0;
+function floorText() {
+  cancelAnimationFrame(floorRaf);
+  floorRaf = requestAnimationFrame(() => {
+    const wl = document.getElementById('wl'); if (!wl || !scale) return;
+    const min = (el) => (el.classList && el.classList.contains('nohint') ? 11 : 12) / scale;
+    wl.querySelectorAll('[style*="font-size"]').forEach((el) => { const m = /(^|;)\s*font-size:\s*([\d.]+)px/.exec(el.getAttribute('style') || ''); if (!m) return; const px = parseFloat(m[2]), lo = min(el); if (px < lo) el.style.fontSize = lo.toFixed(2) + 'px'; });
+    wl.querySelectorAll('svg text[font-size]').forEach((el) => { const px = parseFloat(el.getAttribute('font-size')), lo = 11 / scale; if (px < lo) el.setAttribute('font-size', lo.toFixed(2)); });
+    wl.querySelectorAll('.lbl').forEach((el) => { if (el.scrollWidth > el.clientWidth + 1) { el.style.whiteSpace = 'normal'; el.style.textOverflow = 'clip'; el.style.lineHeight = '1.1'; } el.style.overflowWrap = 'anywhere'; });
+    wl.querySelectorAll('.nohint').forEach((el) => { el.style.whiteSpace = 'normal'; el.style.overflowWrap = 'anywhere'; el.style.lineHeight = '1.15'; });
+  });
+}
+if (PANEL) new MutationObserver(() => floorText()).observe(document.getElementById('wl') || document.body, { childList: true, subtree: true });
 let starRaf = 0;
 function stopStars() { cancelAnimationFrame(starRaf); starRaf = 0; }
 function startStars() {

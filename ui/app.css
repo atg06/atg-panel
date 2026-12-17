@@ -892,3 +892,15 @@ body.phone #area,body.phone .app,body.phone #ctl,body.phone #ribbon,body.phone #
 .ready .go{min-height:clamp(120px,24vh,220px)!important}
 /* a placeholder or a long path that does not fit ends in an ellipsis instead of being cut mid-letter */
 body:not(.panel):not(.ovl) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){text-overflow:ellipsis}
+
+/* narrow / short windows: no overlapping numbers, the program list never spills over the footer */
+.prog{overflow:hidden}
+@media (max-width:760px){
+  .reads{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  .read{padding:0 14px}
+  .read:nth-child(odd){border-left:0;padding-left:0}
+  .read .big{height:clamp(56px,10vh,110px)}
+  .read .big .num{font-size:clamp(44px,10vh,96px)}
+  .read .big .unit{font-size:clamp(18px,3vh,28px)}
+  .prog .h,.prog .row{gap:12px}
+}
