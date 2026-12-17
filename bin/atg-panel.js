@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -67,6 +67,31 @@ if (val('--port') !== null) {
 }
 if (!port && val('--port') === null && await free(DEFAULT_PORT)) port = DEFAULT_PORT;
 
+// Already running on the stable port (e.g. you closed the window but the program kept running, then clicked the icon again)?
+// Then just open a window on it instead of starting another copy on a random port (which would also lose your saved settings).
+if (!port && val('--port') === null && !has('--no-open') && !has('--lan') && !has('--overlay')) {
+  let mine = false;
+  try { const r = await fetch('http://127.0.0.1:' + DEFAULT_PORT + '/', { signal: AbortSignal.timeout(2000) }); mine = r.ok && /<title>ATG Panel<\/title>/.test(await r.text()); } catch {}
+  if (mine) {
+    const reuse = 'http://127.0.0.1:' + DEFAULT_PORT + '/' + (EDIT ? '' : '?panel=1');
+    console.log('ATG Panel is already running: ' + reuse);
+    let haveWin = false;   // a panel window is already open: never open a second one
+    if (process.platform === 'win32') { try { haveWin = /\.exe/i.test(execFileSync('tasklist', ['/fi', 'WINDOWTITLE eq ATG Panel', '/fo', 'csv', '/nh'], { encoding: 'utf8', timeout: 6000, stdio: ['ignore', 'pipe', 'ignore'] })); } catch {} }
+    const forced = val('--browser-path') || process.env.ATG_BROWSER;
+    const found = forced ? { exe: forced } : findBrowser();
+    if (haveWin) console.log('Window: already open, not opening another.');
+    else if (found && !has('--browser') && safeAppUrl(reuse) && fs.existsSync(found.exe)) {
+      try { spawn(found.exe, appArgs({ url: safeAppUrl(reuse), profile: profileDir(), fullscreen: has('--fullscreen'), kiosk: has('--kiosk') }), { stdio: 'ignore', detached: true }).unref(); console.log('Window: app window on the running panel.'); }
+      catch (e) { console.log('Could not start ' + found.exe + ' (' + e.message + '). Open this address yourself: ' + reuse); }
+    } else {
+      const opener = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', reuse]] : process.platform === 'darwin' ? ['open', [reuse]] : ['xdg-open', [reuse]];
+      try { spawn(opener[0], opener[1], { stdio: 'ignore', detached: true }).unref(); } catch { console.log('Open this address yourself: ' + reuse); }
+    }
+    setTimeout(() => process.exit(0), 500);
+    await new Promise(() => {});
+  }
+}
+
 let ovlCtl = null;
 let autoSw = null;
 const ovlProxy = { status: () => ({ ...ovlCtl.status(), ...(autoSw ? autoSw.get() : {}) }), start: () => ovlCtl.start(), stop: () => ovlCtl.stop(), setAuto: (v) => { if (autoSw) { autoSw.set(v); saveAuto(v); } return autoSw ? autoSw.get() : { auto: false }; } };
@@ -95,6 +120,7 @@ function openTab() {
   try { const c = spawn(opener[0], opener[1], { stdio: 'ignore', detached: true }); c.on('error', () => console.log('Could not open a browser. Open this address yourself: ' + pageUrl)); c.unref(); } catch { console.log('Open this address yourself: ' + pageUrl); }
 }
 
+let lastOpenAt = Date.now();   // the overlay may ask for the panel window; never open more than one a minute
 function openAppWindow() {
   const forced = val('--browser-path') || process.env.ATG_BROWSER;
   const found = forced ? { name: 'custom', exe: forced } : findBrowser();
@@ -122,7 +148,7 @@ function openAppWindow() {
   } else child.unref();
 }
 
-ovlCtl = createOverlayCtl({ mainPath: path.join(here, '..', 'overlay', 'main.js'), electronPath: () => readTools().electron, url, openPanel: () => (has('--browser') ? openTab() : openAppWindow()), onQuit: () => { server.close(); process.exit(0); } });
+ovlCtl = createOverlayCtl({ mainPath: path.join(here, '..', 'overlay', 'main.js'), electronPath: () => readTools().electron, url, openPanel: () => { if (Date.now() - lastOpenAt < 60000) return; lastOpenAt = Date.now(); has('--browser') ? openTab() : openAppWindow(); }, onQuit: () => { server.close(); process.exit(0); } });
 autoSw = createAutoSwitch({ ctl: ovlCtl, getGame: () => { try { return computeFps().app || null; } catch { return null; } }, initial: has('--no-auto') ? false : loadAuto() });
 if (process.platform === 'win32' || has('--auto-test')) setInterval(() => { try { autoSw.tick(); } catch {} }, 2000).unref();
 if (has('--overlay')) {

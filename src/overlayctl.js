@@ -40,18 +40,18 @@ export function createOverlayCtl({ mainPath, url, electronPath = () => null, ope
 // Automatic switching: a game starts -> the overlay opens by itself; the game ends -> the overlay closes and the panel is back.
 // Nothing to press. Only touches an overlay it started itself, so a hand-started overlay is never closed behind the player's back.
 export function createAutoSwitch({ ctl, getGame, now = Date.now, startAfterMs = 4000, stopAfterMs = 12000, initial = true, onChange = () => {} } = {}) {
-  let on = !!initial, since = null, gone = null, mine = false, why = null;
+  let on = !!initial, since = null, gone = null, mine = false, why = null, retryAt = 0;   // retryAt: after an overlay that closed by itself, wait before starting it again (no restart loop)
   function tick() {
     if (!on) return;
     const t = now(), game = getGame(), st = ctl.status();
     if (game) {
       gone = null; if (since === null) since = t;
-      if (!st.running && !mine && st.available && t - since >= startAfterMs) { const r = ctl.start(); mine = !!r.ok; why = r.ok ? 'game:' + game : (r.code || 'failed'); }
+      if (!st.running && !mine && st.available && t - since >= startAfterMs && t >= retryAt) { const r = ctl.start(); mine = !!r.ok; why = r.ok ? 'game:' + game : (r.code || 'failed'); }
     } else {
       since = null; if (gone === null) gone = t;
       if (mine && t - gone >= stopAfterMs) { ctl.stop(); mine = false; why = 'game-ended'; }
     }
-    if (mine && !st.running && since !== null && t - since > 20000) mine = false;   // it closed by itself (error or the player closed it)
+    if (mine && !st.running && since !== null && t - since > 20000) { mine = false; retryAt = t + 300000; }   // it closed by itself (error or the player closed it)
   }
   return { tick, get: () => ({ auto: on, reason: why }), set(v) { on = !!v; if (!on) { since = gone = null; } onChange(on); return on; } };
 }
