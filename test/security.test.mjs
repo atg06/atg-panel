@@ -10,10 +10,10 @@ const req = (port, p, { method = 'GET', headers = {}, body } = {}) => new Promis
   if (body) r.write(body);
   r.end();
 });
-const tokenOf = async (port) => (await req(port, '/'))[1].match(/const TOKEN = '([0-9a-f]{32})'/)[1];
+const tokenOf = async (port) => (await req(port, '/'))[1].match(/<meta name="atg-token" content="([0-9a-f]{32})">/)[1];
 const stop = (s) => { s.closeAllConnections?.(); s.close(); };
 
-test('local mode: Host check, token check, layout and sessions storage', async () => {
+test('OZ-000 local mode: Host check, token check, layout and sessions storage', async () => {
   const a = await startServer({ port: 0 });
   const port = a.server.address().port, tok = await tokenOf(port), H = { 'x-token': tok };
   try {
@@ -36,7 +36,7 @@ test('local mode: Host check, token check, layout and sessions storage', async (
   } finally { stop(a.server); }
 });
 
-test('LAN mode: secret read-only link, phones cannot write, editor stays local', async () => {
+test('OZ-000 LAN mode: secret read-only link, phones cannot write, editor stays local', async () => {
   const b = await startServer({ port: 0, lan: true });
   const port = b.server.address().port, tok = await tokenOf(port), lt = b.lanToken;
   const lanHost = '192.168.1.20:' + port; // simulated phone Host header

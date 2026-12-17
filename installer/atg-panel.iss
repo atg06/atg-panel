@@ -53,17 +53,27 @@ Source: "..\dist\app\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdir
 [Icons]
 Name: "{autoprograms}\ATG Panel"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch.vbs"" --edit --exit-on-close"; WorkingDir: "{app}"; IconFilename: "{app}\assets\atg-panel.ico"
 Name: "{autodesktop}\ATG Panel"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch.vbs"" --edit --exit-on-close"; WorkingDir: "{app}"; IconFilename: "{app}\assets\atg-panel.ico"; Tasks: desktopicon
-Name: "{userstartup}\ATG Panel"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch.vbs"""; WorkingDir: "{app}"; IconFilename: "{app}\assets\atg-panel.ico"; Tasks: autostart
+Name: "{userstartup}\ATG Panel"; Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch.vbs"" --no-open"; WorkingDir: "{app}"; IconFilename: "{app}\assets\atg-panel.ico"; Tasks: autostart
 
 [Run]
 ; FPS without administrator rights: add this user to "Performance Log Users" (SID S-1-5-32-559). One UAC prompt; counts after the next sign-in.
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -Command ""Add-LocalGroupMember -SID 'S-1-5-32-559' -Member '{username}' -ErrorAction SilentlyContinue"""; Verb: "runas"; Flags: shellexec runhidden waituntilterminated skipifsilent; Tasks: fpsperm; StatusMsg: "{cm:FpsPermRun}"
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -Command ""Add-LocalGroupMember -SID 'S-1-5-32-559' -Member '{code:PsUser}' -ErrorAction SilentlyContinue"""; Verb: "runas"; Flags: shellexec runhidden waituntilterminated skipifsilent; Tasks: fpsperm; StatusMsg: "{cm:FpsPermRun}"
 Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch.vbs"" --edit --exit-on-close"; WorkingDir: "{app}"; Description: "{cm:LaunchNow}"; Flags: postinstall nowait skipifsilent
 Filename: "{sys}\wscript.exe"; Parameters: """{app}\launch.vbs"" --edit --exit-on-close"; WorkingDir: "{app}"; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\tools\stop-panel.ps1"""; Flags: runhidden; RunOnceId: "StopPanel"
+; Stops the panel and overlay, removes shortcuts/launchers made later by tools\create-shortcut.ps1 / autostart-on.ps1 for this copy,
+; and the "ATG Panel Sensors" scheduled task + Program Files folder from the FPS/sensor permission (one UAC prompt, only if they exist).
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\tools\uninstall.ps1"" -FromSetup"; Flags: runhidden; RunOnceId: "RemoveAll"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\ui"
 Type: filesandordirs; Name: "{app}\src"
+
+[Code]
+// The user name goes into a single-quoted PowerShell string: a ' in it (e.g. O'Neil) must be doubled, or the command breaks.
+function PsUser(Param: String): String;
+begin
+  Result := GetUserNameString;
+  StringChangeEx(Result, '''', '''''', True);
+end;

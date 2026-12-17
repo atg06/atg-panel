@@ -10,11 +10,12 @@ Kod değişikliği ve ek paket gerektirmez.
    ```
    node tools/make-portable.mjs "C:\path\to\node.exe"
    ```
+   An optional second argument is the output folder / isteğe bağlı ikinci argüman çıktı klasörüdür.
 3. Result / Sonuç: `dist/atg-panel-portable/` (and `dist/atg-panel-portable.zip` if your `tar` can write zips; Windows 10+ usually can).
    Double-click `ATG Panel.bat`, or `ATG Panel (no window).vbs` for a hidden start.
    Çift tıklayın: `ATG Panel.bat` veya penceresiz `ATG Panel (no window).vbs`.
 
-The layout step was checked on Linux with a stand-in file; the launcher files were not run on Windows. / Klasör düzeni Linux'ta sahte bir dosyayla denendi; başlatıcılar Windows'ta çalıştırılmadı.
+The test suite (`test/cli-portable.test.mjs`) builds the folder on Linux with the test's own `node` as `node.exe`, starts `bin/atg-panel.js` from it and loads the page; the `.bat` / `.vbs` launchers were not run on Windows. / Test, klasörü Linux'ta kurar, içindeki `bin/atg-panel.js`'i başlatır ve sayfayı yükler; `.bat` / `.vbs` başlatıcılar Windows'ta çalıştırılmadı.
 
 ## Option B: single `.exe` with Node SEA (experimental) / Tek `.exe` (deneysel)
 

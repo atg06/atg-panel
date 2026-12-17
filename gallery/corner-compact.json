@@ -1,35 +1,35 @@
 {
- "name": "Corner Compact (1080p)",
+ "name": "Corner Compact",
  "device": "overlay",
  "theme": {
   "pal": {
-   "bg": "#180e0c",
-   "surface": "#271916",
-   "text": "#f2eeed",
-   "muted": "#b4a19c",
-   "primary": "#fa6742",
-   "secondary": "#ffc247",
-   "accent": "#ffd9a0",
-   "ok": "#48efa1",
-   "warn": "#f4e47b",
-   "bad": "#fa2d1e"
+   "bg": "#151518",
+   "surface": "#1C1C20",
+   "text": "#ECEAE4",
+   "muted": "#9C988F",
+   "primary": "#FFA83A",
+   "secondary": "#2FD3F5",
+   "accent": "#9D7BFF",
+   "ok": "#67D58F",
+   "warn": "#FFD25E",
+   "bad": "#FF5D4D"
   },
-  "font": "Mono",
+  "font": "Bahnschrift",
   "bg": "solid",
-  "glow": 0.5,
-  "radius": 12
+  "glow": 0.3,
+  "radius": 8
  },
  "snap": 2,
  "widgets": [
   {
-   "id": "ccx250",
+   "id": "yxwo0f",
    "type": "number",
    "x": 24,
    "y": 24,
    "w": 140,
    "h": 44,
    "label": "FPS",
-   "role": "auto",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "inline": true,
@@ -38,14 +38,14 @@
    "src": "fps"
   },
   {
-   "id": "g4ljet",
+   "id": "a2xivr",
    "type": "number",
    "x": 180,
    "y": 24,
    "w": 170,
    "h": 44,
    "label": "GPU",
-   "role": "auto",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "inline": true,
@@ -54,14 +54,14 @@
    "src": "gpu_temp"
   },
   {
-   "id": "6nvrot",
+   "id": "s6vgc7",
    "type": "number",
    "x": 366,
    "y": 24,
    "w": 170,
    "h": 44,
    "label": "CPU",
-   "role": "auto",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "inline": true,
@@ -70,14 +70,14 @@
    "src": "cpu_temp"
   },
   {
-   "id": "kddris",
+   "id": "4dxzs8",
    "type": "number",
    "x": 552,
    "y": 24,
    "w": 112,
    "h": 44,
    "label": "1%",
-   "role": "auto",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "inline": true,
@@ -94,7 +94,7 @@
   "my": 0,
   "scale": 1,
   "opacity": 1,
-  "bg": false
+  "bg": true
  },
  "rules": []
 }

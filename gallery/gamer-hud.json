@@ -1,28 +1,28 @@
 {
- "name": "Gamer HUD (800×480)",
+ "name": "Gamer HUD",
  "device": "wide-800",
  "theme": {
   "pal": {
-   "bg": "#13180c",
-   "surface": "#202716",
-   "text": "#f0f2ed",
-   "muted": "#abb49c",
-   "primary": "#aef14b",
-   "secondary": "#27e0a8",
-   "accent": "#ffe14d",
-   "ok": "#38dfd4",
-   "warn": "#e2b44e",
-   "bad": "#e03d4a"
+   "bg": "#151518",
+   "surface": "#1C1C20",
+   "text": "#ECEAE4",
+   "muted": "#9C988F",
+   "primary": "#2FD3F5",
+   "secondary": "#FFA83A",
+   "accent": "#9D7BFF",
+   "ok": "#67D58F",
+   "warn": "#FFD25E",
+   "bad": "#FF5D4D"
   },
-  "font": "Condensed",
+  "font": "Bahnschrift",
   "bg": "grid",
-  "glow": 0.5,
-  "radius": 12
+  "glow": 0.2,
+  "radius": 8
  },
  "snap": 2,
  "widgets": [
   {
-   "id": "yq1gne",
+   "id": "wngmgs",
    "type": "sig",
    "x": 24,
    "y": 8,
@@ -34,19 +34,19 @@
    "opts": {}
   },
   {
-   "id": "gzp0lb",
+   "id": "2c8gn3",
    "type": "text",
    "x": 124,
    "y": 15,
    "w": 150,
    "h": 22,
-   "label": "GAMER HUD",
+   "label": "Gamer HUD",
    "role": "muted",
    "fs": 1,
    "opts": {}
   },
   {
-   "id": "cim1x7",
+   "id": "uo7cg1",
    "type": "clock",
    "x": 636,
    "y": 6,
@@ -60,19 +60,19 @@
    }
   },
   {
-   "id": "t1408i",
+   "id": "h10fqv",
    "type": "frame",
    "x": 12,
    "y": 48,
    "w": 400,
    "h": 236,
-   "label": "PERFORMANCE",
+   "label": "Performance",
    "role": "primary",
    "fs": 1,
    "opts": {}
   },
   {
-   "id": "pffxe6",
+   "id": "lz93q2",
    "type": "number",
    "x": 28,
    "y": 72,
@@ -87,13 +87,13 @@
    "src": "fps"
   },
   {
-   "id": "6gjyn2",
+   "id": "fccec0",
    "type": "number",
    "x": 268,
    "y": 90,
    "w": 138,
    "h": 34,
-   "label": "1% LOW",
+   "label": "1% low",
    "role": "secondary",
    "fs": 1,
    "opts": {
@@ -103,13 +103,13 @@
    "src": "fps_1low"
   },
   {
-   "id": "at6zzg",
+   "id": "5v3gan",
    "type": "number",
    "x": 268,
    "y": 130,
    "w": 138,
    "h": 34,
-   "label": "0.1% LOW",
+   "label": "0.1% low",
    "role": "primary",
    "fs": 1,
    "opts": {
@@ -119,13 +119,13 @@
    "src": "fps_01low"
   },
   {
-   "id": "o06tgm",
+   "id": "gef3j1",
    "type": "number",
    "x": 268,
    "y": 170,
    "w": 138,
    "h": 34,
-   "label": "FRAME ms",
+   "label": "Frame ms",
    "role": "accent",
    "fs": 1,
    "opts": {
@@ -135,7 +135,7 @@
    "src": "frametime"
   },
   {
-   "id": "tnl359",
+   "id": "p4wsh9",
    "type": "graph",
    "x": 28,
    "y": 226,
@@ -148,31 +148,54 @@
    "src": "frametime"
   },
   {
-   "id": "f9jr7n",
-   "type": "ring2",
+   "id": "k03c",
+   "type": "number",
    "x": 420,
-   "y": 46,
+   "y": 59,
    "w": 234,
-   "h": 234,
+   "h": 122,
    "label": "GPU",
    "role": "primary",
-   "fs": 1,
+   "fs": 0.95,
    "opts": {
-    "center": true,
-    "src2": "gpu_temp",
-    "label2": "TEMP",
-    "role2": "secondary"
+    "align": "center"
    },
    "src": "gpu_load"
   },
   {
-   "id": "qbayh9",
+   "id": "k03d",
+   "type": "bar",
+   "x": 434,
+   "y": 189,
+   "w": 206,
+   "h": 35,
+   "label": "Load",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "gpu_load"
+  },
+  {
+   "id": "k03e",
+   "type": "bar",
+   "x": 434,
+   "y": 232,
+   "w": 206,
+   "h": 35,
+   "label": "Temp",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "gpu_temp"
+  },
+  {
+   "id": "pb6jq0",
    "type": "tile",
    "x": 660,
    "y": 56,
    "w": 128,
    "h": 104,
-   "label": "CLOCK",
+   "label": "Clock",
    "role": "primary",
    "fs": 1,
    "opts": {
@@ -181,13 +204,13 @@
    "src": "gpu_clock"
   },
   {
-   "id": "wt851q",
+   "id": "u24r48",
    "type": "tile",
    "x": 660,
    "y": 170,
    "w": 128,
    "h": 104,
-   "label": "POWER",
+   "label": "Power",
    "role": "secondary",
    "fs": 1,
    "opts": {
@@ -196,32 +219,55 @@
    "src": "gpu_power"
   },
   {
-   "id": "kjintd",
-   "type": "ring2",
+   "id": "k03f",
+   "type": "number",
    "x": 10,
-   "y": 286,
+   "y": 295,
    "w": 192,
-   "h": 192,
+   "h": 100,
    "label": "CPU",
    "role": "primary",
-   "fs": 1,
+   "fs": 0.95,
    "opts": {
-    "center": true,
-    "src2": "cpu_temp",
-    "label2": "TEMP",
-    "role2": "secondary"
+    "align": "center"
    },
    "src": "cpu_load"
   },
   {
-   "id": "hhmshl",
+   "id": "k03g",
+   "type": "bar",
+   "x": 22,
+   "y": 402,
+   "w": 169,
+   "h": 30,
+   "label": "Load",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "cpu_load"
+  },
+  {
+   "id": "k03h",
+   "type": "bar",
+   "x": 22,
+   "y": 439,
+   "w": 169,
+   "h": 30,
+   "label": "Temp",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "cpu_temp"
+  },
+  {
+   "id": "7dvoxp",
    "type": "tile",
    "x": 214,
    "y": 294,
    "w": 182,
    "h": 86,
    "label": "VRAM",
-   "role": "auto",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "style": "angled"
@@ -229,7 +275,7 @@
    "src": "gpu_vram"
   },
   {
-   "id": "qk65lb",
+   "id": "sdpzvq",
    "type": "tile",
    "x": 408,
    "y": 294,
@@ -244,13 +290,13 @@
    "src": "ram"
   },
   {
-   "id": "28guw4",
+   "id": "3xole5",
    "type": "tile",
    "x": 602,
    "y": 294,
    "w": 186,
    "h": 86,
-   "label": "FAN",
+   "label": "Fan",
    "role": "accent",
    "fs": 1,
    "opts": {
@@ -259,7 +305,7 @@
    "src": "fan_rpm"
   },
   {
-   "id": "o8ebq2",
+   "id": "b7rnnk",
    "type": "tile",
    "x": 214,
    "y": 390,
@@ -274,13 +320,13 @@
    "src": "cpu_power"
   },
   {
-   "id": "w05ci4",
+   "id": "mdzwhw",
    "type": "tile",
    "x": 408,
    "y": 390,
    "w": 182,
    "h": 86,
-   "label": "DOWNLOAD",
+   "label": "Download",
    "role": "primary",
    "fs": 1,
    "opts": {
@@ -289,14 +335,14 @@
    "src": "net_down_mbps"
   },
   {
-   "id": "slfv4m",
+   "id": "16wqra",
    "type": "tile",
    "x": 602,
    "y": 390,
    "w": 186,
    "h": 86,
-   "label": "DISK",
-   "role": "auto",
+   "label": "Disk",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "style": "angled"

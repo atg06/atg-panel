@@ -3,26 +3,26 @@
  "device": "aio-round",
  "theme": {
   "pal": {
-   "bg": "#100c18",
-   "surface": "#1c1627",
-   "text": "#efedf2",
-   "muted": "#a59cb4",
-   "primary": "#8242fa",
-   "secondary": "#ff6fae",
-   "accent": "#ffd166",
-   "ok": "#56f0a8",
-   "warn": "#f2c86e",
-   "bad": "#fb3b2d"
+   "bg": "#151518",
+   "surface": "#1C1C20",
+   "text": "#ECEAE4",
+   "muted": "#9C988F",
+   "primary": "#2FD3F5",
+   "secondary": "#9D7BFF",
+   "accent": "#FFA83A",
+   "ok": "#67D58F",
+   "warn": "#FFD25E",
+   "bad": "#FF5D4D"
   },
-  "font": "Condensed",
-  "bg": "nebula",
-  "glow": 0.5,
-  "radius": 12
+  "font": "Bahnschrift",
+  "bg": "solid",
+  "glow": 0.2,
+  "radius": 8
  },
  "snap": 2,
  "widgets": [
   {
-   "id": "lxluwb",
+   "id": "e02hoc",
    "type": "ring2",
    "x": 22,
    "y": 22,
@@ -39,7 +39,7 @@
    "src": "gpu_load"
   },
   {
-   "id": "pjkb86",
+   "id": "z0gt8a",
    "type": "number",
    "x": 130,
    "y": 134,
@@ -54,7 +54,7 @@
    "src": "fps"
   },
   {
-   "id": "mpvxzy",
+   "id": "9fefjt",
    "type": "number",
    "x": 150,
    "y": 264,
@@ -70,7 +70,7 @@
    "src": "gpu_temp"
   },
   {
-   "id": "bjl1vu",
+   "id": "dv0tvo",
    "type": "number",
    "x": 150,
    "y": 300,
@@ -86,7 +86,7 @@
    "src": "cpu_load"
   },
   {
-   "id": "8bnixh",
+   "id": "bdq1lf",
    "type": "sig",
    "x": 190,
    "y": 404,

@@ -14,7 +14,8 @@ Remove-Item (Join-Path $app 'assets\screens') -Recurse -Force -ErrorAction Silen
 Remove-Item (Join-Path $app 'tools\wintest*.mjs'), (Join-Path $app 'tools\izin.mjs') -Force -ErrorAction SilentlyContinue
 foreach ($f in @('package.json', 'README.md', 'LICENSE', 'THIRD-PARTY.md', 'CHANGELOG.md')) { if (Test-Path (Join-Path $src $f)) { Copy-Item (Join-Path $src $f) $app -Force } }
 Copy-Item (Join-Path $PSScriptRoot 'launch.vbs') $app -Force
-$node = (Get-Command node -ErrorAction Stop).Source
+$null = Get-Command node -ErrorAction Stop
+$node = (& node -p "process.execPath").Trim()     # the real node.exe, not a shim (Scoop's node.exe, node.cmd) that breaks once copied
 Copy-Item $node (Join-Path $app 'node.exe') -Force
 $sh = New-Object -ComObject WScript.Shell
 $wscript = Join-Path $env:SystemRoot 'System32\wscript.exe'; $ico = Join-Path $app 'assets\atg-panel.ico'

@@ -4,6 +4,7 @@
 # 3) registers the scheduled task "ATG Panel Sensors" (at sign-in, highest rights) and starts it now
 param([string]$User, [string]$Lhm, [string]$Out)
 $ErrorActionPreference = 'Continue'
+if ($Out) { New-Item -ItemType Directory -Path $Out -Force -ErrorAction SilentlyContinue | Out-Null }   # %USERPROFILE%\.atg-panel may not exist yet; the log goes there
 $log = Join-Path $Out 'grant.log'; function L($m) { Add-Content -Path $log -Value ("{0} {1}" -f (Get-Date -Format s), $m) }
 if ($User -notmatch '^[\w .@-]{1,64}$') { L 'bad user'; exit 2 }
 try { Add-LocalGroupMember -SID 'S-1-5-32-559' -Member $User -ErrorAction Stop; L 'group added' } catch { L ('group: ' + $_.Exception.Message) }

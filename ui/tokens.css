@@ -1,0 +1,33 @@
+/* ATG Panel design tokens: the ONE palette ("telemetri kokpiti": gunmetal surfaces, warm white text, ember action colour, ice-violet-ember signature line).
+   Loaded before app.css. Every colour of the editor shell comes from here. */
+:root{
+  --ui-bg:#151518;
+  --ui-card:#1c1c20;
+  --ui-line:#2b2b31;
+  --ui-tx:#eceae4;
+  --ui-mu:#9c988f;
+  --ui-acc:#ffa83a;
+  --ui-hi:#232328;
+  --g0:#151518;
+  --g1:#1c1c20;
+  --g2:#212126;
+  --g3:#27272d;
+  --g4:#34343b;
+  --sig:#ffa83a;
+  --sig-d:#24160a;
+  --cpu:#ffa83a;
+  --gpu:#9d7bff;
+  --ram:#2fd3f5;
+  --net:#7bd88f;
+  --warn:#ffc24a;
+  --bad:#ff5e5b;
+  --sto:#e5c96b;
+  --ok:#7bd88f;
+  --ice:#2fd3f5;
+  --violet:#9d7bff;
+  --ember:#ffa83a;
+  --seam:rgba(236,234,228,.11);
+  --pad:56px;
+  --disp:Bahnschrift,"DIN Alternate","DIN Next","Barlow Semi Condensed","Barlow Condensed","Archivo Narrow","Liberation Sans Narrow","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --txt:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}

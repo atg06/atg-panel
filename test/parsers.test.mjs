@@ -17,7 +17,7 @@ const root = { Text: 'Sensor', Children: [{ Text: 'PC', Children: [
     { Text: 'Fans', Children: [{ Text: 'Fan #1', SensorId: '/lpc/nct6798d/0/fan/0', Value: '1250 RPM', Children: [] }, { Text: 'Fan #2', SensorId: '/lpc/nct6798d/0/fan/1', Value: '0 RPM', Children: [] }] }] },
 ]}]};
 
-test('LibreHardwareMonitor tree is parsed and the right sensors are picked', () => {
+test('OZ-000 LibreHardwareMonitor tree is parsed and the right sensors are picked', () => {
   const p = pickLHM(parseLHM(root));
   assert.equal(p.cpu_temp, 62.5);
   assert.equal(p.cpu_power, 88.3);
@@ -28,12 +28,12 @@ test('LibreHardwareMonitor tree is parsed and the right sensors are picked', () 
   assert.equal(p.gpu_vram, 41);
 });
 
-test('LibreHardwareMonitor nodes without SensorId are classified from the tree', () => {
+test('OZ-000 LibreHardwareMonitor nodes without SensorId are classified from the tree', () => {
   const r = { Text: 'Sensor', Children: [{ Text: 'AMD Radeon', ImageURL: 'images_icon/ati.png', Children: [{ Text: 'Temperatures', Children: [{ Text: 'GPU Hot Spot', Value: '71 °C', Children: [] }] }] }] };
   assert.equal(pickLHM(parseLHM(r)).gpu_temp, 71);
 });
 
-test('1% and 0.1% lows need enough frames', () => {
+test('OZ-000 1% and 0.1% lows need enough frames', () => {
   const ms = Array.from({ length: 1000 }, (_, i) => (i % 100 === 0 ? 50 : 10));
   const l = lows(ms);
   assert.ok(Math.abs(l.p1 - 20) < 0.5);
@@ -42,7 +42,7 @@ test('1% and 0.1% lows need enough frames', () => {
   assert.equal(lows(ms.slice(0, 500)).p01, null);
 });
 
-test('PresentMon lines: header is detected, system processes are ignored, bad lines skipped', () => {
+test('OZ-000 PresentMon lines: header is detected, system processes are ignored, bad lines skipped', () => {
   const st = {}, now = Date.now();
   parsePresentMonLine(st, 'Application,ProcessID,msBetweenPresents,Other', now);
   for (let i = 0; i < 60; i++) parsePresentMonLine(st, 'game.exe,1,16.6,x', now);

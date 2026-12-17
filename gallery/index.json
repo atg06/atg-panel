@@ -22,42 +22,53 @@
  {
   "name": "ATG Nova Ember 800×480",
   "author": "ATG",
-  "file": "atg-nova-ember.json"
+  "file": "atg-nova-ember.json",
+  "aliases": [
+   "ATG Nova Emerald 800×480",
+   "atg-nova-emerald.json"
+  ]
  },
  {
-  "name": "ATG Nova Emerald 800×480",
+  "name": "Neon Ring",
   "author": "ATG",
-  "file": "atg-nova-emerald.json"
+  "file": "neon-ring.json",
+  "aliases": [
+   "Neon Ring (gold, round)"
+  ]
  },
  {
-  "name": "Neon Ring (gold, round)",
+  "name": "Gamer HUD",
   "author": "ATG",
-  "file": "neon-ring.json"
+  "file": "gamer-hud.json",
+  "aliases": [
+   "Gamer HUD (acid green)",
+   "Neon City (magenta + gold)",
+   "neon-city.json"
+  ]
  },
  {
-  "name": "Gamer HUD (acid green)",
+  "name": "Ember Dashboard",
   "author": "ATG",
-  "file": "gamer-hud.json"
+  "file": "ember-dashboard.json",
+  "aliases": [
+   "Ember Dashboard (amber)"
+  ]
  },
  {
-  "name": "Ember Dashboard (amber)",
+  "name": "Cockpit",
   "author": "ATG",
-  "file": "ember-dashboard.json"
+  "file": "cockpit.json",
+  "aliases": [
+   "Cockpit (racing)"
+  ]
  },
  {
-  "name": "Cockpit (racing)",
+  "name": "Stealth Carbon",
   "author": "ATG",
-  "file": "cockpit.json"
- },
- {
-  "name": "Neon City (magenta + gold)",
-  "author": "ATG",
-  "file": "neon-city.json"
- },
- {
-  "name": "Stealth Carbon (crimson)",
-  "author": "ATG",
-  "file": "stealth-carbon.json"
+  "file": "stealth-carbon.json",
+  "aliases": [
+   "Stealth Carbon (crimson)"
+  ]
  },
  {
   "name": "3.5\" Compact (480×320)",
@@ -65,14 +76,15 @@
   "file": "compact-3-5in.json"
  },
  {
-  "name": "Command Center 1440p",
+  "name": "Command Center",
   "author": "ATG",
-  "file": "command-center-1440p.json"
- },
- {
-  "name": "Command Center 4K",
-  "author": "ATG",
-  "file": "command-center-4k.json"
+  "file": "command-center.json",
+  "aliases": [
+   "Command Center 1440p",
+   "Command Center 4K",
+   "command-center-1440p.json",
+   "command-center-4k.json"
+  ]
  },
  {
   "name": "Portrait Stack 1080×1920",
@@ -80,18 +92,32 @@
   "file": "portrait-stack.json"
  },
  {
-  "name": "Overlay Minimal",
-  "author": "ATG",
-  "file": "overlay-minimal.json"
- },
- {
   "name": "Corner Compact",
   "author": "ATG",
-  "file": "corner-compact.json"
+  "file": "corner-compact.json",
+  "aliases": [
+   "Overlay Minimal",
+   "overlay-minimal.json"
+  ]
  },
  {
   "name": "Corner Detailed",
   "author": "ATG",
   "file": "corner-detailed.json"
+ },
+ {
+  "name": "Yoğun sensör paneli 1920×480",
+  "author": "ATG",
+  "file": "dense-sensor-panel-1920x480.json"
+ },
+ {
+  "name": "Yoğun sensör paneli 800×480",
+  "author": "ATG",
+  "file": "dense-sensor-panel-800x480.json"
+ },
+ {
+  "name": "Sensör ızgarası 1024×600",
+  "author": "ATG",
+  "file": "sensor-grid-1024x600.json"
  }
 ]

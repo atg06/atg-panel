@@ -12,10 +12,20 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false   # the write token is only given to the publish step below
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $pkg = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:TAG.TrimStart('v') -ne $pkg) { throw "Tag $env:TAG does not match package.json version $pkg (the installer would be built as $pkg)" }
       - name: Tests
         run: npm test
       - name: Inno Setup
@@ -25,7 +35,7 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: ./installer/build.ps1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ATG-Panel-Setup
           path: dist/ATG-Panel-Setup-*.exe
@@ -34,10 +44,11 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
           $f = (Get-ChildItem dist -Filter 'ATG-Panel-Setup-*.exe').FullName
           # Notes: only this version's section of CHANGELOG.md (from "## 0.1.0" up to the next "## ").
-          $ver = "${{ github.ref_name }}".TrimStart('v')
+          $ver = $env:TAG.TrimStart('v')
           $notes = @(); $on = $false
           foreach ($line in Get-Content CHANGELOG.md) {
             if ($line -match '^## ') { if ($on) { break }; $on = $line -match ('^## ' + [regex]::Escape($ver) + '(\s|$)'); continue }
@@ -45,4 +56,4 @@ jobs:
           }
           if (-not $notes) { throw "No '## $ver' section in CHANGELOG.md" }
           $notes -join "`n" | Set-Content release-notes.md -Encoding utf8
-          gh release create "${{ github.ref_name }}" $f --title "ATG Panel ${{ github.ref_name }}" --notes-file release-notes.md
+          gh release create $env:TAG $f --title "ATG Panel $env:TAG" --notes-file release-notes.md

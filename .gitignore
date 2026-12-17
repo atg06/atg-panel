@@ -17,3 +17,15 @@ sensors.json
 fan-*.json
 prefs.json
 .atg-panel/
+
+# Added by pre-publish check
+coverage/
+.env.*
+*.keystore
+*.jks
+.DS_Store
+Thumbs.db
+*.orig
+*.rej
+ofis/
+.claude/

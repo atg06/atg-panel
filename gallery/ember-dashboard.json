@@ -1,28 +1,28 @@
 {
- "name": "Ember Dashboard (1280×400)",
+ "name": "Ember Dashboard",
  "device": "bar-1280",
  "theme": {
   "pal": {
-   "bg": "#18130c",
-   "surface": "#272016",
-   "text": "#f2f0ed",
-   "muted": "#b4ab9c",
-   "primary": "#fab042",
-   "secondary": "#d9642b",
-   "accent": "#ffd27a",
-   "ok": "#35e191",
-   "warn": "#e8d766",
-   "bad": "#f02719"
+   "bg": "#151518",
+   "surface": "#1C1C20",
+   "text": "#ECEAE4",
+   "muted": "#9C988F",
+   "primary": "#FFA83A",
+   "secondary": "#2FD3F5",
+   "accent": "#9D7BFF",
+   "ok": "#67D58F",
+   "warn": "#FFD25E",
+   "bad": "#FF5D4D"
   },
-  "font": "Condensed",
-  "bg": "aurora",
-  "glow": 0.5,
-  "radius": 14
+  "font": "Bahnschrift",
+  "bg": "gradient",
+  "glow": 0.2,
+  "radius": 8
  },
  "snap": 4,
  "widgets": [
   {
-   "id": "hlg9ot",
+   "id": "nf9xck",
    "type": "sig",
    "x": 24,
    "y": 8,
@@ -34,31 +34,31 @@
    "opts": {}
   },
   {
-   "id": "ua0trb",
+   "id": "xppd6o",
    "type": "text",
    "x": 132,
    "y": 13,
    "w": 170,
    "h": 22,
-   "label": "EMBER",
+   "label": "Ember",
    "role": "muted",
    "fs": 1,
    "opts": {}
   },
   {
-   "id": "mldwbb",
+   "id": "d188lg",
    "type": "frame",
    "x": 16,
    "y": 40,
    "w": 304,
    "h": 352,
-   "label": "PERFORMANCE",
+   "label": "Performance",
    "role": "primary",
    "fs": 1,
    "opts": {}
   },
   {
-   "id": "t184ku",
+   "id": "t08dyw",
    "type": "number",
    "x": 30,
    "y": 66,
@@ -71,13 +71,13 @@
    "src": "fps"
   },
   {
-   "id": "hfem0u",
+   "id": "11s1hn",
    "type": "number",
    "x": 32,
    "y": 220,
    "w": 272,
    "h": 32,
-   "label": "1% LOW",
+   "label": "1% low",
    "role": "secondary",
    "fs": 1,
    "opts": {
@@ -87,7 +87,7 @@
    "src": "fps_1low"
   },
   {
-   "id": "zr64b0",
+   "id": "avqyxc",
    "type": "graph",
    "x": 32,
    "y": 262,
@@ -100,61 +100,130 @@
    "src": "frametime"
   },
   {
-   "id": "w0q2ys",
-   "type": "ring2",
+   "id": "k03i",
+   "type": "number",
    "x": 330,
-   "y": 30,
+   "y": 43,
    "w": 232,
-   "h": 232,
+   "h": 121,
    "label": "GPU",
    "role": "primary",
-   "fs": 1,
+   "fs": 0.95,
    "opts": {
-    "center": true,
-    "src2": "gpu_temp",
-    "label2": "TEMP",
-    "role2": "secondary"
+    "align": "center"
    },
    "src": "gpu_load"
   },
   {
-   "id": "2v5u03",
-   "type": "ring2",
+   "id": "k03j",
+   "type": "bar",
+   "x": 344,
+   "y": 172,
+   "w": 204,
+   "h": 35,
+   "label": "Load",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "gpu_load"
+  },
+  {
+   "id": "k03k",
+   "type": "bar",
+   "x": 344,
+   "y": 214,
+   "w": 204,
+   "h": 35,
+   "label": "Temp",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "gpu_temp"
+  },
+  {
+   "id": "k03l",
+   "type": "number",
    "x": 566,
-   "y": 30,
+   "y": 43,
    "w": 232,
-   "h": 232,
+   "h": 121,
    "label": "CPU",
    "role": "primary",
-   "fs": 1,
+   "fs": 0.95,
    "opts": {
-    "center": true,
-    "src2": "cpu_temp",
-    "label2": "TEMP",
-    "role2": "secondary"
+    "align": "center"
    },
    "src": "cpu_load"
   },
   {
-   "id": "3ycxid",
-   "type": "ring2",
+   "id": "k03m",
+   "type": "bar",
+   "x": 580,
+   "y": 172,
+   "w": 204,
+   "h": 35,
+   "label": "Load",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "cpu_load"
+  },
+  {
+   "id": "k03n",
+   "type": "bar",
+   "x": 580,
+   "y": 214,
+   "w": 204,
+   "h": 35,
+   "label": "Temp",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "cpu_temp"
+  },
+  {
+   "id": "k03o",
+   "type": "number",
    "x": 802,
-   "y": 30,
+   "y": 43,
    "w": 232,
-   "h": 232,
+   "h": 121,
    "label": "VRAM",
    "role": "primary",
-   "fs": 1,
+   "fs": 0.95,
    "opts": {
-    "center": true,
-    "src2": "ram",
-    "label2": "RAM",
-    "role2": "secondary"
+    "align": "center"
    },
    "src": "gpu_vram"
   },
   {
-   "id": "30zs38",
+   "id": "k03p",
+   "type": "bar",
+   "x": 816,
+   "y": 172,
+   "w": 204,
+   "h": 35,
+   "label": "VRAM",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "gpu_vram"
+  },
+  {
+   "id": "k03q",
+   "type": "bar",
+   "x": 816,
+   "y": 214,
+   "w": 204,
+   "h": 35,
+   "label": "RAM",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "ram"
+  },
+  {
+   "id": "us7mvt",
    "type": "tile",
    "x": 336,
    "y": 276,
@@ -169,7 +238,7 @@
    "src": "gpu_power"
   },
   {
-   "id": "0ff6pc",
+   "id": "jwsrql",
    "type": "tile",
    "x": 512,
    "y": 276,
@@ -184,13 +253,13 @@
    "src": "cpu_power"
   },
   {
-   "id": "3hjt1i",
+   "id": "ubipon",
    "type": "tile",
    "x": 688,
    "y": 276,
    "w": 166,
    "h": 106,
-   "label": "CLOCK",
+   "label": "Clock",
    "role": "accent",
    "fs": 1,
    "opts": {
@@ -199,13 +268,13 @@
    "src": "gpu_clock"
   },
   {
-   "id": "rqo4f3",
+   "id": "vds8yi",
    "type": "tile",
    "x": 864,
    "y": 276,
    "w": 170,
    "h": 106,
-   "label": "FAN",
+   "label": "Fan",
    "role": "primary",
    "fs": 1,
    "opts": {
@@ -214,19 +283,19 @@
    "src": "fan_rpm"
   },
   {
-   "id": "t936nk",
+   "id": "e52ny1",
    "type": "frame",
    "x": 1052,
    "y": 40,
    "w": 212,
    "h": 352,
-   "label": "SYSTEM",
+   "label": "System",
    "role": "secondary",
    "fs": 1,
    "opts": {}
   },
   {
-   "id": "qo8tc4",
+   "id": "40g1ym",
    "type": "clock",
    "x": 1066,
    "y": 64,
@@ -240,13 +309,13 @@
    }
   },
   {
-   "id": "arbfwt",
+   "id": "lr6agp",
    "type": "tile",
    "x": 1066,
    "y": 146,
    "w": 184,
    "h": 70,
-   "label": "DOWNLOAD",
+   "label": "Download",
    "role": "primary",
    "fs": 1,
    "opts": {
@@ -255,13 +324,13 @@
    "src": "net_down_mbps"
   },
   {
-   "id": "1372iv",
+   "id": "eqa24u",
    "type": "tile",
    "x": 1066,
    "y": 224,
    "w": 184,
    "h": 70,
-   "label": "UPLOAD",
+   "label": "Upload",
    "role": "secondary",
    "fs": 1,
    "opts": {
@@ -270,13 +339,13 @@
    "src": "net_up_mbps"
   },
   {
-   "id": "xusd96",
+   "id": "fo670k",
    "type": "tile",
    "x": 1066,
    "y": 302,
    "w": 184,
    "h": 78,
-   "label": "DISK",
+   "label": "Disk",
    "role": "accent",
    "fs": 1,
    "opts": {

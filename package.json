@@ -3,7 +3,7 @@
   "version": "0.1.1",
   "description": "Design your PC case screen and in-game HUD, then find out why your game stuttered. Free, local, no cloud. English and Turkish.",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "bin": {
     "atg-panel": "bin/atg-panel.js"
   },

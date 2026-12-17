@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 const { parseHw } = await import('../src/server.js');
 
-test('parseHw handles arrays, single objects (PowerShell quirk) and XMP detection', () => {
+test('OZ-000 parseHw handles arrays, single objects (PowerShell quirk) and XMP detection', () => {
   const raw = {
     cpu: { Name: ' Intel(R) Core(TM) i9 ', NumberOfCores: 24, NumberOfLogicalProcessors: 32, MaxClockSpeed: 3000 },
     ram: [
@@ -24,7 +24,7 @@ test('parseHw handles arrays, single objects (PowerShell quirk) and XMP detectio
   assert.equal(h.disks.length, 1);
 });
 
-test('parseHw copes with empty input', () => {
+test('OZ-000 parseHw copes with empty input', () => {
   const h = parseHw(null);
   assert.equal(h.ram.modules.length, 0);
   assert.equal(h.gpus.length, 0);

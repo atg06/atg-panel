@@ -11,19 +11,21 @@ $ico  = Join-Path $root 'assets\atg-panel.ico'
 $data = Join-Path $env:LOCALAPPDATA 'ATG Panel'
 New-Item -ItemType Directory -Force -Path $data | Out-Null
 if (Test-Path $ico) { Copy-Item $ico (Join-Path $data 'atg-panel.ico') -Force }
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js not found / bulunamadi: https://nodejs.org/en/download" }
+$node = Join-Path $root 'node.exe'                               # the setup.exe / install-local copy brings its own node.exe
+if (-not (Test-Path $node)) { $node = 'node'; if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js not found / bulunamadi: https://nodejs.org/en/download" } }
 if (-not (Test-Path $cli)) { throw "bin\atg-panel.js not found next to tools\ / bulunamadi" }
 
 function Esc([string]$s) { $s.Replace('"', '""') }
 $flags = ""
 if (-not $OpenBrowser) { $flags += " --no-open" }
 if ($PresentMon) { $flags += " --presentmon `"$PresentMon`"" }
-if ($Lhm)        { $flags += " --lhm $Lhm" }
+if ($Lhm)        { $flags += " --lhm `"$Lhm`"" }
 if ($Overlay)    { $flags += " --overlay" }
 
 $vbs = Join-Path $data 'autostart.vbs'
-$cmd = "cmd /c cd /d `"$root`" && node `"$cli`"$flags"
-Set-Content -Path $vbs -Encoding ASCII -Value @("Set sh = CreateObject(""WScript.Shell"")", "sh.Run ""$(Esc $cmd)"", 0, False")
+$cmd = "cmd /c cd /d `"$root`" && `"$node`" `"$cli`"$flags"
+# Unicode (UTF-16 LE with BOM) is the only non-ANSI encoding Windows Script Host reads; ASCII would turn a path like C:\Users\Omer Caglar with Turkish letters into '?'.
+Set-Content -Path $vbs -Encoding Unicode -Value @("Set sh = CreateObject(""WScript.Shell"")", "sh.Run ""$(Esc $cmd)"", 0, False")
 
 $startup = [Environment]::GetFolderPath('Startup')
 $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $startup 'ATG Panel (autostart).lnk'))

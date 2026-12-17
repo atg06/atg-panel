@@ -10,8 +10,8 @@ Add-Type -Path (Join-Path $here 'LibreHardwareMonitorLib.dll')
 $c = New-Object LibreHardwareMonitor.Hardware.Computer
 $c.IsCpuEnabled = $true; $c.IsGpuEnabled = $true; $c.IsMemoryEnabled = $true; $c.IsMotherboardEnabled = $true; $c.IsControllerEnabled = $true; $c.IsStorageEnabled = $true
 $c.Open()
+if (-not (Test-Path $Out)) { New-Item -ItemType Directory -Path $Out -Force | Out-Null }   # before the first write below
 try { $c.GetReport() | Set-Content -Path (Join-Path $Out 'lhm-report.txt') -Encoding utf8 } catch {}   # once at start: which drivers and chips the library found (for support)
-if (-not (Test-Path $Out)) { New-Item -ItemType Directory -Path $Out -Force | Out-Null }
 $file = Join-Path $Out 'sensors.json'; $tmp = $file + '.tmp'; $req = Join-Path $Out 'fan-request.json'; $lastReq = ''
 function Each($h, [scriptblock]$f) { $h.Update(); foreach ($s in $h.Sensors) { & $f $s }; foreach ($sub in $h.SubHardware) { Each $sub $f } }
 while ($true) {

@@ -11,10 +11,13 @@ foreach ($d in @('bin', 'src', 'ui', 'overlay', 'gallery', 'assets', 'tools', 'd
 Remove-Item (Join-Path $app 'assets\screens') -Recurse -Force -ErrorAction SilentlyContinue
 foreach ($f in @('package.json', 'README.md', 'LICENSE', 'THIRD-PARTY.md', 'CHANGELOG.md')) { if (Test-Path $f) { Copy-Item $f $app -Force } }
 Copy-Item (Join-Path $PSScriptRoot 'launch.vbs') $app -Force
-$node = (Get-Command node).Source
+# The real node.exe, not what is first on PATH: that can be a shim (Scoop's node.exe, a node.cmd / node.ps1) that does not work once copied.
+$node = (& node -p "process.execPath").Trim()
+if (-not $node -or -not (Test-Path $node)) { throw 'Node.js not found: https://nodejs.org/en/download' }
 Copy-Item $node (Join-Path $app 'node.exe') -Force
 Write-Host "Bundled Node.js $(node --version) from $node"
-$iscc = @("$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+# The braces are needed: without them PowerShell reads $env:ProgramFiles and then the text "(x86)", i.e. "C:\Program Files(x86)", which never exists.
+$iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { $c = Get-Command iscc -ErrorAction SilentlyContinue; if ($c) { $iscc = $c.Source } }
 if (-not $iscc) { throw 'Inno Setup 6 not found: https://jrsoftware.org/isdl.php' }
 & $iscc "/DAppVer=$ver" (Join-Path $PSScriptRoot 'atg-panel.iss')

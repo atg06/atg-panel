@@ -3,6 +3,7 @@
 // and the panel's own "Panel | In game" switch. Exit codes tell the server what to do: 0 = closed, 10 = back to the panel, 11 = quit everything.
 const { app, BrowserWindow, globalShortcut, screen, ipcMain, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
+const http = require('http');
 const { SHORTCUTS, findConflicts } = require('./keys.js');
 
 const target = process.argv.find((a) => /^http:\/\/127\.0\.0\.1:\d+\//.test(a));
@@ -39,6 +40,16 @@ function buildTray() {
     tray.on('double-click', () => leave(10));
   } catch (e) { console.error('Tray icon failed: ' + e.message); }
 }
+// The panel server is our parent. If it is gone (crashed, killed, tools\stop-panel.ps1), the overlay would stay on top of the game
+// showing frozen numbers and keep the global keys. Any HTTP answer means "alive"; 3 failed checks in a row (about 15 s) close the overlay.
+let missed = 0;
+function watchServer() {
+  const req = http.get(ORIGIN + '/api/sensors', { timeout: 4000 }, (res) => { res.resume(); missed = 0; });
+  req.on('timeout', () => req.destroy(new Error('timeout')));
+  req.on('error', () => { if (++missed >= 3) leave(0); });
+}
+// Resolution or monitor changes (a game switching resolution, a screen plugged in or out) move the primary display: follow it.
+function fitPrimary() { if (win && !win.isDestroyed()) win.setBounds(screen.getPrimaryDisplay().bounds); }
 function create() {
   const { x, y, width, height } = screen.getPrimaryDisplay().bounds;
   win = new BrowserWindow({
@@ -48,8 +59,13 @@ function create() {
   });
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setIgnoreMouseEvents(true, { forward: true });
-  win.webContents.on('will-navigate', (e, u) => { if (new URL(u).origin !== ORIGIN) e.preventDefault(); });
+  const foreign = (u) => { try { return new URL(u).origin !== ORIGIN; } catch { return true; } };
+  win.webContents.on('will-navigate', (e, u) => { if (foreign(u)) e.preventDefault(); });
+  win.webContents.on('will-redirect', (e, u) => { if (foreign(u)) e.preventDefault(); });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));   // the HUD needs no camera, microphone, notifications, ...
+  for (const ev of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(ev, fitPrimary);
+  setInterval(watchServer, 5000).unref();
   win.loadURL(target);
   win.once('ready-to-show', () => win.showInactive());
   const act = { toggle: toggleShow, move: () => setMove(!moving), panel: () => leave(10), bench: () => { if (win) win.webContents.send('atg:bench'); } };

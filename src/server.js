@@ -5,9 +5,57 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createToolsApi, createCleanup } from './pctools.js';
+import { handle as pcCareHandle, sharedPcCare } from './pccare.js';
+import { createStory, handleStory, buildTop } from './story.js';
+import { createReady, handleReady } from './ready.js';
+import { createSummary, handleSummary } from './summary.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const IS_WIN = process.platform === 'win32';
+
+// Settings files: write a temp file next to the target, then rename over it, so a crash or full disk mid-write
+// never leaves a half-written file. Windows can refuse the rename for a moment while another program
+// (antivirus, the indexer) has the target open, so retry a few times.
+let tmpSeq = 0;
+export function writeAtomic(file, data) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.${++tmpSeq}.tmp`;
+  try {
+    fs.writeFileSync(tmp, data);
+    for (let i = 0; ; i++) {
+      try { fs.renameSync(tmp, file); return; } catch (e) {
+        if (i >= 5 || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20 * (i + 1));
+      }
+    }
+  } catch (e) { try { fs.unlinkSync(tmp); } catch {} throw e; }
+}
+// Read a JSON settings file as text; a missing or corrupt file (e.g. cut short by an old crash) gives null.
+export function readJsonText(file) { try { const t = fs.readFileSync(file, 'utf8'); JSON.parse(t); return t; } catch { return null; } }
+// Collect a child process's output into lines; a line longer than `max` chars is dropped instead of growing memory.
+export function lineSplitter(onLine, max = 65536) {
+  let buf = '';
+  const feed = (chunk) => {
+    buf += chunk; let i;
+    while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).replace(/\r$/, ''); buf = buf.slice(i + 1); onLine(line); }
+    if (buf.length > max) buf = '';
+  };
+  feed.pending = () => buf.length;
+  return feed;
+}
+// Child processes this server started; stopped when the server process is told to stop (Ctrl+C, SIGTERM, console closed).
+const CHILDREN = new Set();
+let sigHooked = false;
+function trackChild(p) {
+  CHILDREN.add(p); p.on('exit', () => CHILDREN.delete(p)); p.on('error', () => CHILDREN.delete(p));
+  if (sigHooked) return; sigHooked = true;
+  const killAll = () => { for (const c of CHILDREN) { try { c.kill(); } catch {} } CHILDREN.clear(); };
+  process.on('exit', killAll);
+  for (const [sig, n] of [['SIGINT', 2], ['SIGTERM', 15], ['SIGHUP', 1]]) {
+    try { process.on(sig, function onSig() { killAll(); if (process.listenerCount(sig) <= 1) process.exit(128 + n); }); } catch {}
+  }
+}
 
 const run = (cmd, args, timeout = 3000) =>
   new Promise((resolve) => execFile(cmd, args, { timeout, windowsHide: true }, (err, out) => resolve(err ? null : out)));
@@ -346,15 +394,11 @@ function startPresentMon(exe, extraArgs) {
   pmInfo = { exe, startedAt: Date.now(), exited: false, code: null, err: '', lastLine: 0 };
   const p = spawn(exe, args, { windowsHide: true });
   p.on('exit', (c) => { pmInfo.exited = true; pmInfo.code = c; });
-  let buf = '';
-  p.stdout.on('data', (d) => {
-    buf += d.toString();
-    let i;
-    while ((i = buf.indexOf('\n')) >= 0) { pmInfo.lastLine = Date.now(); parsePresentMonLine(state, buf.slice(0, i).replace(/\r$/, '')); buf = buf.slice(i + 1); }
-  });
-  p.on('error', (e) => console.error('PresentMon could not start: ' + e.message));
+  p.stdout.setEncoding('utf8');
+  p.stdout.on('data', lineSplitter((line) => { pmInfo.lastLine = Date.now(); parsePresentMonLine(state, line); }));
+  p.on('error', (e) => { pmInfo.exited = true; pmInfo.err = String(e.message).slice(0, 300); console.error('PresentMon could not start: ' + e.message); });
   p.stderr.on('data', (d) => { pmInfo.err = (pmInfo.err + d.toString()).slice(-300); });
-  process.on('exit', () => { try { p.kill(); } catch {} });
+  trackChild(p);
   return p;
 }
 
@@ -503,13 +547,13 @@ export function notify(title, body) {
 let tray = null;
 export function setTray(on) {
   if (!IS_WIN) return { on: false, reason: 'windows-only' };
-  if (on && !tray) { try { tray = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-File', path.join(TOOLS_SRC, 'tray.ps1')], { windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] }); tray.on('exit', () => { tray = null; }); tray.on('error', () => { tray = null; }); } catch { tray = null; } }
+  if (on && !tray) { try { tray = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-File', path.join(TOOLS_SRC, 'tray.ps1')], { windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] }); tray.on('exit', () => { tray = null; }); tray.on('error', () => { tray = null; }); tray.stdin.on('error', () => {}); trackChild(tray); } catch { tray = null; } }
   if (!on && tray) { try { tray.stdin.end(); tray.kill(); } catch {} tray = null; }
   return { on: !!tray };
 }
 setInterval(() => { if (!tray) return; try { const s = sensors(); tray.stdin.write(`${Math.round(s.gpu_temp ?? 0)} ${Math.round(s.cpu_temp ?? 0)}\n`); } catch {} }, 2000).unref();
-export function prefsGet() { try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'prefs.json'), 'utf8')) || {}; } catch { return {}; } }
-export function prefsSet(p) { const cur = { ...prefsGet(), ...p }; try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(path.join(DATA_DIR, 'prefs.json'), JSON.stringify(cur)); } catch {} return cur; }
+export function prefsGet() { try { const j = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'prefs.json'), 'utf8')); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch { return {}; } }
+export function prefsSet(p) { const cur = { ...prefsGet(), ...p }; try { writeAtomic(path.join(DATA_DIR, 'prefs.json'), JSON.stringify(cur)); } catch {} return cur; }
 if (prefsGet().tray) setTimeout(() => setTray(true), 3000);
 export const safeMediaName = (n) => { const m = /^([A-Za-z0-9_-]{1,60})\.(png|jpe?g|gif|webp|mp4|webm)$/i.exec(String(n || '')); return m ? m[1] + '.' + m[2].toLowerCase() : null; };
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm' };
@@ -609,14 +653,14 @@ async function setFans(pct) {
 // safety: a manual fan speed is dropped the moment anything gets hot, control goes back to the BIOS / card
 setInterval(() => { if (fanMode.pct < 0 || fanBusy) return; try { const s = sensors(); if ((s.gpu_temp ?? 0) >= 85 || (s.cpu_temp ?? 0) >= 90) setFans(-1); } catch {} }, 5000).unref();
 async function extrasApi(req, res, url, isMain) {
-  const P = url.pathname, body = async (n) => { try { return JSON.parse(await readBody(req, n)); } catch { return {}; } };
+  const P = url.pathname, body = (n) => readJsonBody(req, n);
   const mm = P.match(/^\/api\/media\/([^/]+)$/);
-  if (mm && req.method === 'GET') { const n = safeMediaName(decodeURIComponent(mm[1])); if (!n) return json(res, 400, { error: 'bad-name' }); try { const b = fs.readFileSync(path.join(MEDIA_DIR, n)); res.writeHead(200, { 'content-type': MIME[n.split('.').pop()], 'cache-control': 'private, max-age=3600' }); return res.end(b); } catch { return json(res, 404, { error: 'not found' }); } }
+  if (mm && req.method === 'GET') { let dn = null; try { dn = decodeURIComponent(mm[1]); } catch {} const n = safeMediaName(dn); if (!n) return json(res, 400, { error: 'bad-name' }); try { const b = fs.readFileSync(path.join(MEDIA_DIR, n)); res.writeHead(200, { 'content-type': MIME[n.split('.').pop()], 'cache-control': 'private, max-age=3600' }); return res.end(b); } catch { return json(res, 404, { error: 'not found' }); } }
   if (!isMain) return json(res, 403, { error: 'main-only' });
   if (P === '/api/notify' && req.method === 'POST') { const b = await body(2000); return json(res, 200, { ok: notify(b.title || 'ATG Panel', b.body || '') }); }
   if (P === '/api/tray' && req.method === 'POST') { const b = await body(100); prefsSet({ tray: !!b.on }); return json(res, 200, setTray(!!b.on)); }
   if (P === '/api/tray' && req.method === 'GET') return json(res, 200, { on: !!tray, saved: !!prefsGet().tray });
-  if (P === '/api/media' && req.method === 'POST') { const raw = await readBody(req, 70e6); let b = {}; try { b = JSON.parse(raw); } catch {} const n = safeMediaName(b.name); if (!n || typeof b.data !== 'string') return json(res, 400, { error: 'bad' }); try { fs.mkdirSync(MEDIA_DIR, { recursive: true }); fs.writeFileSync(path.join(MEDIA_DIR, n), Buffer.from(b.data, 'base64')); } catch { return json(res, 500, { error: 'write' }); } return json(res, 200, { ok: true, name: n }); }
+  if (P === '/api/media' && req.method === 'POST') { const b = await readJsonBody(req, 70e6); const n = safeMediaName(b.name); if (!n || typeof b.data !== 'string') return json(res, 400, { error: 'bad' }); try { writeAtomic(path.join(MEDIA_DIR, n), Buffer.from(b.data, 'base64')); } catch { return json(res, 500, { error: 'write' }); } return json(res, 200, { ok: true, name: n }); }
   if (P === '/api/media' && req.method === 'DELETE') { const n = safeMediaName(url.searchParams.get('name')); if (n) try { fs.unlinkSync(path.join(MEDIA_DIR, n)); } catch {} return json(res, 200, { ok: true }); }
   if (P === '/api/launch' && req.method === 'POST') { const b = await body(100); return json(res, 200, launchApp(+b.i)); }
   if (P === '/api/procs/kill' && req.method === 'POST') { const b = await body(300); return json(res, 200, await killProgram(b.name)); }
@@ -632,7 +676,12 @@ async function extrasApi(req, res, url, isMain) {
 }
 
 // ---------- Updates: GitHub releases of this project; the installer is checked against GitHub's SHA-256 before it runs ----------
-export const APP = (() => { try { const p = JSON.parse(fs.readFileSync(path.join(here, '..', 'package.json'), 'utf8')); const m = /github\.com\/([^/]+)\/([^/.]+)/.exec((p.repository && p.repository.url) || ''); return { version: p.version || '0.0.0', owner: m && m[1] !== 'atg06' ? m[1] : null, repo: m ? m[2] : 'atg-panel' }; } catch { return { version: '0.0.0', owner: null, repo: 'atg-panel' }; } })();
+// Which GitHub repo to ask for updates. ATG_NO_UPDATE_CHECK=1 turns the check off (no network call at all).
+export function appInfo(p, env = process.env) {
+  const m = /github\.com\/([^/]+)\/([^/.]+)/.exec((p && p.repository && p.repository.url) || '');
+  return { version: (p && p.version) || '0.0.0', owner: m && env.ATG_NO_UPDATE_CHECK !== '1' ? m[1] : null, repo: m ? m[2] : 'atg-panel' };
+}
+export const APP = (() => { try { return appInfo(JSON.parse(fs.readFileSync(path.join(here, '..', 'package.json'), 'utf8'))); } catch { return { version: '0.0.0', owner: null, repo: 'atg-panel' }; } })();
 export function cmpVer(a, b) {   // 1 if a is newer than b; a pre-release (-beta) is older than the same plain version
   const p = (v) => { const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-(.+))?/.exec(String(v || '')); return m ? [+m[1], +m[2], +m[3], m[4] || null] : [0, 0, 0, null]; };
   const x = p(a), y = p(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i] ? 1 : -1;
@@ -715,6 +764,27 @@ async function onGameEnd(app) {
 export const gameWatch = createGameWatch({ getGame: () => { try { return computeFps().app || null; } catch { return null; } }, onStart: (a) => onGameStart(a).catch(() => {}), onEnd: (a) => onGameEnd(a).catch(() => {}) });
 if (IS_WIN) setInterval(() => { try { gameWatch.tick(); } catch {} }, 2000).unref();
 
+// ---------- Cockpit: game story + stutter x-ray (OZ-021/022), ready to play (OZ-023), one-sentence summary (OZ-020) ----------
+// Reads the game watcher above; all decisions live in story.js / ready.js / summary.js (unit-tested with fakes).
+const r1c = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 10) / 10 : null);
+let storyPmAt = 0;
+export const story = createStory({ dataDir: DATA_DIR, getGame: () => gameWatch.current(), readSample: () => {
+  if (IS_WIN && Date.now() - storyPmAt > 5000) { storyPmAt = Date.now(); pollMonitor().catch(() => {}); }   // per-program GPU use (cached 5 s)
+  const s = sensors(), last = procSamples[procSamples.length - 1];
+  return { fps: fpsInfo.fps, cpu: r1c(s.cpu_load), gpu: r1c(s.gpu_load), ram: r1c(s.ram), disk: r1c(s.disk), top: buildTop(last ? last.procs : [], monCache.gpuByName, gameWatch.current()) };
+} });
+setInterval(() => { try { story.tick(); } catch {} }, 1000).unref();
+const pcc = () => sharedPcCare()._internal;
+export const ready = createReady({ dataDir: DATA_DIR, getGame: () => gameWatch.current(), pccare: { boostGet: () => pcc().boostGet(), boostSet: (b) => pcc().boostSet(b), boostApply: (h) => pcc().boostApply(h) } });
+setInterval(() => { try { ready.tick(); } catch {} }, 1000).unref();
+export const summary = createSummary({ health: IS_WIN ? () => pcc().health() : null, cleanup: IS_WIN ? () => createCleanup().clean(null, { dryRun: true }) : null });
+async function cockpitApi(req, res, url) {   // main window only (checked by the caller): program names and PC state stay on this computer
+  const c = { json, readJsonBody };
+  let r = handleStory(story, req, res, url, c); if (r !== null) return r;
+  r = await handleReady(ready, req, res, url, c); if (r !== null) return r;
+  return handleSummary(summary, req, res, url, c);
+}
+
 // ---------- Health: temperature under load, one number per day; a slow climb over weeks means dust or old thermal paste ----------
 const HEALTH_F = path.join(DATA_DIR, 'health.json');
 export function healthLoad() { try { return JSON.parse(fs.readFileSync(HEALTH_F, 'utf8')) || { days: {} }; } catch { return { days: {} }; } }
@@ -736,7 +806,7 @@ export function healthTrend(H, today = new Date()) {
   out.enough = out.g.delta != null || out.c.delta != null; return out;
 }
 setInterval(() => { try { const s = sensors(); if (s.gpu_temp == null && s.cpu_temp == null) return; if (!HEALTH) HEALTH = healthLoad(); if (healthAdd(HEALTH, s, new Date().toISOString().slice(0, 10))) healthDirty = true; } catch {} }, 10000).unref();
-setInterval(() => { if (!healthDirty) return; healthDirty = false; try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(HEALTH_F, JSON.stringify(HEALTH)); } catch {} }, 300000).unref();
+setInterval(() => { if (!healthDirty) return; healthDirty = false; try { writeAtomic(HEALTH_F, JSON.stringify(HEALTH)); } catch {} }, 300000).unref();
 
 // ---------- Sensors ----------
 function sensors() {
@@ -760,20 +830,18 @@ function sensors() {
 
 // ---------- Layout store (so the panel window and phones get the editor's layout) ----------
 const layoutFile = path.join(os.homedir(), '.atg-panel', 'layout.json');
-let layoutJson = null;
-try { layoutJson = fs.readFileSync(layoutFile, 'utf8'); } catch {}
-function storeLayout(text) {
+let layoutJson = readJsonText(layoutFile);
+function storeLayout(text) {   // false when the file could not be written (memory still has it for this run)
   layoutJson = text;
-  try { fs.mkdirSync(path.dirname(layoutFile), { recursive: true }); fs.writeFileSync(layoutFile, text); } catch {}
+  try { writeAtomic(layoutFile, text); return true; } catch { return false; }
 }
 
 // ---------- Session history ----------
 const sessionsFile = path.join(os.homedir(), '.atg-panel', 'sessions.json');
-let sessionsJson = null;
-try { sessionsJson = fs.readFileSync(sessionsFile, 'utf8'); } catch {}
+let sessionsJson = readJsonText(sessionsFile);
 function storeSessions(text) {
   sessionsJson = text;
-  try { fs.mkdirSync(path.dirname(sessionsFile), { recursive: true }); fs.writeFileSync(sessionsFile, text); } catch {}
+  try { writeAtomic(sessionsFile, text); return true; } catch { return false; }
 }
 
 // ---------- Hardware info (static, cached) ----------
@@ -875,14 +943,18 @@ export function autoStartHelpers() {   // PresentMon from tools.json when no --p
 // FPS without running as administrator: Windows lets members of "Performance Log Users" (well-known SID S-1-5-32-559)
 // read the ETW frame events PresentMon needs. One UAC prompt adds this user to it; it counts after signing in again.
 export const fpsPerm = { asked: false };
+// Windows user names can be Turkish (Ömer, Çağrı): letters/digits of any script, plus _ . @ - and space.
+// No quote of any kind (PowerShell also treats ‘ ’ ‚ ‛ as single quotes), no $ ` ; or newline, so it is safe inside '...'.
 export function fpsPermCommand(user) {
-  if (!/^[\w .@-]{1,64}$/.test(String(user || ''))) return null;
+  if (!/^[\p{L}\p{M}\p{N}_ .@-]{1,64}$/u.test(String(user || ''))) return null;
   return `Add-LocalGroupMember -SID 'S-1-5-32-559' -Member '${user}' -ErrorAction SilentlyContinue`;
 }
+// For text inside a PowerShell '...' string: double every single-quote character PowerShell recognises.
+export const psQuote = (x) => String(x).replace(/['\u2018\u2019\u201A\u201B]/g, '$&$&');
 export function askFpsPermission() {   // one UAC prompt: FPS group + sensor service (tools/grant.ps1)
   if (!IS_WIN) return { ok: false, code: 'windows_only' };
   const user = os.userInfo().username; if (!fpsPermCommand(user)) return { ok: false, code: 'bad_user' };
-  const lp = readTools().lhm || '', grant = path.join(TOOLS_SRC, 'grant.ps1'), q = (x) => String(x).replace(/'/g, "''");
+  const lp = readTools().lhm || '', grant = path.join(TOOLS_SRC, 'grant.ps1'), q = psQuote;
   const inner = `& '${q(grant)}' -User '${q(user)}' -Lhm '${q(lp)}' -Out '${q(SVC_DIR)}'`, enc = Buffer.from(inner, 'utf16le').toString('base64');
   try { const p = spawn('powershell', ['-NoProfile', '-Command', `Start-Process powershell -Verb RunAs -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand','${enc}'`], { windowsHide: true, stdio: 'ignore', detached: true }); p.on('error', () => {}); p.unref(); fpsPerm.asked = true; return { ok: true }; }
   catch { return { ok: false, code: 'start_failed' }; }
@@ -911,10 +983,22 @@ export async function getDiag() {
   return { platform: process.platform, checks: c, helpers: helperStatus() };
 }
 const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
-const readBody = (req, limit = 3e6) => new Promise((resolve) => { let b = ''; req.on('data', (c) => { b += c; if (b.length > limit) { req.destroy(); resolve(null); } }); req.on('end', () => resolve(b)); });
+// Request body as text (UTF-8 decoded across chunk borders), or null when it is over `limit` chars or the client went away.
+const readBody = (req, limit = 3e6) => new Promise((resolve) => {
+  let b = '', done = false; const fin = (v) => { if (!done) { done = true; resolve(v); } };
+  req.setEncoding('utf8');
+  let over = 0;   // past the limit: stop keeping it, let the caller answer 413, drop the connection if the client keeps going
+  req.on('data', (c) => { if (done) { if ((over += c.length) > 8e6) req.destroy(); return; } b += c; if (b.length > limit) { b = ''; fin(null); } });
+  req.on('end', () => fin(b)); req.on('error', () => fin(null)); req.on('close', () => fin(null));
+});
+// A JSON object body; anything else (bad JSON, null, a number, an array, too large) gives {} so handlers can read fields safely.
+const readJsonBody = async (req, limit) => { try { const v = JSON.parse(await readBody(req, limit)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
 const LOOP = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const HOST_LOCAL = /^(127\.0\.0\.1|localhost)(:\d+)?$/;
 const HOST_LAN = /^((127\.0\.0\.1|localhost)|(10|192\.168)\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[\w-]+\.local)(:\d+)?$/;
+
+// ui/ files that may be served (name -> content type). Nothing else under ui/ is reachable.
+export const UI_FILES = [['tokens.css', 'text/css; charset=utf-8'], ['app.css', 'text/css; charset=utf-8'], ['app.js', 'text/javascript; charset=utf-8']];
 
 export function lanAddress() {
   for (const list of Object.values(os.networkInterfaces())) for (const i of list || []) if (i.family === 'IPv4' && !i.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address)) return i.address;
@@ -926,12 +1010,33 @@ export function startServer({ port = 0, presentmon = null, presentmonArgs = null
   if (presentmon) startPresentMon(presentmon, presentmonArgs); else autoStartHelpers();
   const token = crypto.randomBytes(16).toString('hex');
   const lanToken = crypto.randomBytes(16).toString('hex');
-  const html = fs.readFileSync(path.join(here, '..', 'ui', 'index.html'), 'utf8');
+  // ui/index.html links its files by plain names, so it also works opened from disk; the pages served at / and /p/<token> get absolute /ui/ paths
+  // (a relative name would resolve to /p/app.js under the phone link)
+  const html = fs.readFileSync(path.join(here, '..', 'ui', 'index.html'), 'utf8').replace(/(href|src)="(tokens\.css|app\.css|app\.js)"/g, '$1="/ui/$2"');
+  // Files of ui/ that the page may load: a fixed list, read once, looked up by exact name (a request path is never joined to a disk path)
+  const uiFiles = new Map(UI_FILES.map(([name, type]) => [name, { type, body: fs.readFileSync(path.join(here, '..', 'ui', name)) }]));
+  const toolsApi = createToolsApi();
+  setTimeout(() => { ready.recover().catch(() => {}); }, 3000).unref();   // a crash or close while "ready" was on: put every setting back
   const server = http.createServer(async (req, res) => {
+    try { await handle(req, res); }
+    catch (e) {   // a bug in one request must never stop the program
+      try { if (!res.headersSent) json(res, 500, { error: 'internal' }); else res.destroy(); } catch {}
+    }
+  });
+  async function handle(req, res) {
     const loop = LOOP.has(req.socket.remoteAddress);
     const host = req.headers.host || '';
     if (!(lan ? HOST_LAN : HOST_LOCAL).test(host) || (!lan && !loop)) { res.writeHead(403); return res.end('forbidden'); }
-    const url = new URL(req.url, 'http://localhost');
+    let url; try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('bad request'); }
+    // The page's own style sheets and script (same Host / DNS-rebinding checks as every other route; GET and HEAD only)
+    const um = url.pathname.match(/^\/ui\/([A-Za-z0-9._-]{1,40})$/);
+    if (um) {
+      const f = uiFiles.get(um[1]);
+      if (!f) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('not found'); }
+      if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { 'content-type': 'text/plain; charset=utf-8', allow: 'GET, HEAD' }); return res.end('method not allowed'); }
+      res.writeHead(200, { 'content-type': f.type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-length': f.body.length });
+      return res.end(req.method === 'HEAD' ? undefined : f.body);
+    }
     const page = (t) => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(html.replace('__TOKEN__', t)); };
     // Editor and panel on this computer
     if (url.pathname === '/' && loop && HOST_LOCAL.test(host)) return page(token);
@@ -954,14 +1059,17 @@ export function startServer({ port = 0, presentmon = null, presentmonArgs = null
       const isMain = t === token && loop, isLan = lan && t === lanToken;
       if (!isMain && !isLan) return json(res, 401, { error: 'unauthorized' });
       if (req.method !== 'GET' && !isMain) return json(res, 403, { error: 'read-only' });
+      if (url.pathname.startsWith('/api/pccare/')) return pcCareHandle(req, res, url, { readJsonBody, json, isMain });
+      if (/^\/api\/(story|ready|summary)(\/|$)/.test(url.pathname)) { if (!isMain) return json(res, 403, { error: 'main-only' }); const r = await cockpitApi(req, res, url); if (r !== null) return r; }
       if (/^\/api\/(notify|tray|media|launch|procs\/kill|ics|rgb|fan|update|gamewatch|health)(\/|$)/.test(url.pathname)) { const r = await extrasApi(req, res, url, isMain); if (r !== null) return r; }
+      if (url.pathname.startsWith('/api/tools/')) { if (!isMain) return json(res, 403, { error: 'main-only' }); return toolsApi(req, res, url); }   // PC tools (cleanup, storage, organize, ...): this computer's main window only
       if (url.pathname.startsWith('/api/helpers/') || url.pathname === '/api/diag') {   // main window only: never the phone/LAN token
         if (!isMain) return json(res, 403, { error: 'main-only' });
         if (url.pathname === '/api/diag' && req.method === 'GET') return json(res, 200, await getDiag());
         if (url.pathname === '/api/helpers/status' && req.method === 'GET') return json(res, 200, helperStatus());
         if (url.pathname === '/api/helpers/plan' && req.method === 'GET') return json(res, 200, await helperPlan(url.searchParams.get('which')));
-        if (url.pathname === '/api/helpers/install' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 2000)); } catch {} if (b.confirm !== true) return json(res, 400, { ok: false, code: 'not_confirmed' }); const r = helperInstall(b.which); return json(res, r.ok ? 202 : 400, r); }
-        if (url.pathname === '/api/helpers/fps-permission' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 200)); } catch {} if (b.confirm !== true) return json(res, 400, { ok: false, code: 'not_confirmed' }); const r = askFpsPermission(); return json(res, r.ok ? 200 : 400, r); }
+        if (url.pathname === '/api/helpers/install' && req.method === 'POST') { const b = await readJsonBody(req, 2000); if (b.confirm !== true) return json(res, 400, { ok: false, code: 'not_confirmed' }); const r = helperInstall(b.which); return json(res, r.ok ? 202 : 400, r); }
+        if (url.pathname === '/api/helpers/fps-permission' && req.method === 'POST') { const b = await readJsonBody(req, 200); if (b.confirm !== true) return json(res, 400, { ok: false, code: 'not_confirmed' }); const r = askFpsPermission(); return json(res, r.ok ? 200 : 400, r); }
         if (url.pathname === '/api/helpers/start-lhm' && req.method === 'POST') { const r = startLhm(); return json(res, r.ok ? 200 : 400, r); }
         return json(res, 404, { error: 'not found' });
       }
@@ -970,7 +1078,7 @@ export function startServer({ port = 0, presentmon = null, presentmonArgs = null
         if (!overlay) return json(res, 200, { running: false, available: false, error: 'unavailable' });
         if (url.pathname === '/api/overlay/status' && req.method === 'GET') return json(res, 200, overlay.status());
         if (url.pathname === '/api/overlay/start' && req.method === 'POST') { const r = overlay.start(); return json(res, r.ok ? 200 : 400, { ...r, ...overlay.status() }); }
-        if (url.pathname === '/api/overlay/auto' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 500)); } catch {} return json(res, 200, { ...overlay.status(), ...(overlay.setAuto ? overlay.setAuto(b.on !== false) : {}) }); }
+        if (url.pathname === '/api/overlay/auto' && req.method === 'POST') { const b = await readJsonBody(req, 500); return json(res, 200, { ...overlay.status(), ...(overlay.setAuto ? overlay.setAuto(b.on !== false) : {}) }); }
         if (url.pathname === '/api/overlay/stop' && req.method === 'POST') { const r = overlay.stop(); return json(res, 200, { ...r, ...overlay.status(), running: false }); }
         return json(res, 404, { error: 'not found' });
       }
@@ -993,28 +1101,32 @@ export function startServer({ port = 0, presentmon = null, presentmonArgs = null
         const body = await readBody(req);
         if (body == null) return json(res, 413, { error: 'too large' });
         try { JSON.parse(body); } catch { return json(res, 400, { error: 'bad json' }); }
-        storeLayout(body); return json(res, 200, { ok: true });
+        return storeLayout(body) ? json(res, 200, { ok: true }) : json(res, 500, { error: 'write' });
       }
       const sk = url.pathname.match(/^\/api\/store\/(games|bench|alerts|apps|ovlpick|extras|profiles|gamemode)$/);
       if (sk) {   // small JSON files the app keeps between runs (game history, benchmarks, alert rules, app shortcuts)
         const f = path.join(os.homedir(), '.atg-panel', sk[1] + '.json');
-        if (req.method === 'GET') { let t = 'null'; try { t = fs.readFileSync(f, 'utf8'); } catch {} res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(t); }
-        if (req.method === 'POST' && isMain) { const body = await readBody(req, 3e6); if (body == null) return json(res, 413, { error: 'too large' }); try { JSON.parse(body); } catch { return json(res, 400, { error: 'bad json' }); } try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, body); } catch {} return json(res, 200, { ok: true }); }
+        if (req.method === 'GET') { const t = readJsonText(f) ?? 'null'; res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(t); }
+        if (req.method === 'POST' && isMain) { const body = await readBody(req, 3e6); if (body == null) return json(res, 413, { error: 'too large' }); try { JSON.parse(body); } catch { return json(res, 400, { error: 'bad json' }); } try { writeAtomic(f, body); } catch { return json(res, 500, { error: 'write' }); } return json(res, 200, { ok: true }); }
       }
       if (url.pathname === '/api/bench' && req.method === 'GET') return json(res, 200, { on: bench.on, t0: bench.t0, app: bench.app, frames: bench.ms.length });
-      if (url.pathname === '/api/bench' && req.method === 'POST' && isMain) { let b = {}; try { b = JSON.parse(await readBody(req, 200)); } catch {} return json(res, 200, benchToggle(typeof b.on === 'boolean' ? b.on : null)); }
+      if (url.pathname === '/api/bench' && req.method === 'POST' && isMain) { const b = await readJsonBody(req, 200); return json(res, 200, benchToggle(typeof b.on === 'boolean' ? b.on : null)); }
       if (url.pathname === '/api/sessions' && req.method === 'GET') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(sessionsJson || '[]'); }
       if (url.pathname === '/api/sessions' && req.method === 'POST' && isMain) {
         const body = await readBody(req, 1e6);
         if (body == null) return json(res, 413, { error: 'too large' });
         try { JSON.parse(body); } catch { return json(res, 400, { error: 'bad json' }); }
-        storeSessions(body); return json(res, 200, { ok: true });
+        return storeSessions(body) ? json(res, 200, { ok: true }) : json(res, 500, { error: 'write' });
       }
     }
     res.writeHead(404); res.end('not found');
+  }
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);   // e.g. EADDRINUSE: the caller decides what to tell the user
+    server.listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => {
+      server.off('error', reject);
+      const p = server.address().port, ip = lan ? lanAddress() : null;
+      resolve({ server, lanToken, url: `http://127.0.0.1:${p}/`, lanUrl: lan && ip ? `http://${ip}:${p}/p/${lanToken}` : null });
+    });
   });
-  return new Promise((resolve) => server.listen(port, lan ? '0.0.0.0' : '127.0.0.1', () => {
-    const p = server.address().port, ip = lan ? lanAddress() : null;
-    resolve({ server, lanToken, url: `http://127.0.0.1:${p}/`, lanUrl: lan && ip ? `http://${ip}:${p}/p/${lanToken}` : null });
-  }));
 }

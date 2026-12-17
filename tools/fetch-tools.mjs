@@ -8,6 +8,21 @@
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto'; import readline from 'node:readline'; import { spawnSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
 
 const E = (code, msg) => Object.assign(new Error(msg), { code });   // machine-readable code so a UI can translate the message
+// fetch() throws a bare TypeError ("fetch failed") when offline / DNS fails: give it a code the UI can show ("offline?").
+async function lookup(spec, base) {
+  let r; try { r = await fetch(releaseApi(spec, base), { headers: { 'user-agent': 'atg-panel-installer', accept: 'application/json' } }); }
+  catch (e) { throw E('lookup_failed', `${spec.repo}: release lookup failed (${(e.cause && e.cause.code) || e.message}). Offline? / Çevrimdışı mı?`); }
+  if (!r.ok) throw E('lookup_failed', `${spec.repo}: release lookup failed (HTTP ${r.status})`);
+  try { return await r.json(); } catch { throw E('lookup_failed', `${spec.repo}: release lookup returned no valid JSON`); }
+}
+// tools.json: a damaged or non-object file counts as empty; writes are temp file + rename, so a crash never leaves half a file.
+export function readToolsJson(root) { try { const j = JSON.parse(fs.readFileSync(path.join(root, 'tools.json'), 'utf8')); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch { return {}; } }
+function saveToolPath(root, name, exe) {   // re-read right before writing: another install (Helpers page) may have saved its tool meanwhile
+  fs.mkdirSync(root, { recursive: true });
+  const j = readToolsJson(root); if (name) j[name] = exe;
+  const f = path.join(root, 'tools.json'), tmp = f + '.' + process.pid + '.' + crypto.randomBytes(4).toString('hex') + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(j, null, 2)); fs.renameSync(tmp, f); return j;
+}
 export const TOOLS = {
   presentmon: { repo: 'GameTechDev/PresentMon', pick: /^PresentMon-[\d.]+-x64\.exe$/, kind: 'exe', exe: 'PresentMon.exe', label: 'Intel PresentMon (MIT)' },
   lhm: { repo: 'LibreHardwareMonitor/LibreHardwareMonitor', pick: /^LibreHardwareMonitor\.zip$/, kind: 'zip', exe: 'LibreHardwareMonitor.exe', label: 'LibreHardwareMonitor (MPL-2.0)', sigOptional: true },   // LHM releases are not code-signed; the GitHub SHA-256 digest is required instead
@@ -31,9 +46,7 @@ export function apiBase(env = process.env) {
 }
 export async function plan(which, env = process.env) {   // what WOULD be downloaded (for the confirmation card); downloads nothing
   const spec = TOOLS[which]; if (!spec) throw E('bad_tool', 'unknown tool');
-  const base = apiBase(env), r = await fetch(releaseApi(spec, base), { headers: { 'user-agent': 'atg-panel-installer', accept: 'application/json' } });
-  if (!r.ok) throw E('lookup_failed', `${spec.repo}: release lookup failed (HTTP ${r.status})`);
-  const rel = await r.json(), a = pickAsset(rel, spec, dlBase(spec, base)); if (!a.sha256 && spec.shasums) a.sha256 = await shasumFor(rel, spec, a.name);
+  const base = apiBase(env), rel = await lookup(spec, base), a = pickAsset(rel, spec, dlBase(spec, base)); if (!a.sha256 && spec.shasums) a.sha256 = await shasumFor(rel, spec, a.name);
   return { ...a, label: spec.label, repo: spec.repo, hashless: !a.sha256 };
 }
 export function pickAsset(rel, spec, base = 'https://github.com') {
@@ -45,11 +58,16 @@ export function pickAsset(rel, spec, base = 'https://github.com') {
   return { tag: rel.tag_name, name: a.name, url, size: a.size, sha256: m ? m[1].toLowerCase() : null };
 }
 export async function download(url, dest, maxBytes, onProgress = null) {
-  const r = await fetch(url, { redirect: 'follow', headers: { 'user-agent': 'atg-panel-installer' } });
+  let r; try { r = await fetch(url, { redirect: 'follow', headers: { 'user-agent': 'atg-panel-installer' } }); }
+  catch (e) { throw E('download_failed', 'Download failed: ' + ((e.cause && e.cause.code) || e.message)); }
   if (!r.ok) throw E('download_failed', 'Download failed: HTTP ' + r.status);
-  const h = crypto.createHash('sha256'); const out = fs.createWriteStream(dest); let n = 0;
-  for await (const chunk of r.body) { n += chunk.length; if (n > maxBytes) { out.destroy(); fs.rmSync(dest, { force: true }); throw E('too_large', 'File is larger than announced; stopped.'); } h.update(chunk); out.write(chunk); if (onProgress) onProgress(n); }
-  await new Promise((res) => out.end(res)); return { sha256: h.digest('hex'), bytes: n };
+  const h = crypto.createHash('sha256'); const out = fs.createWriteStream(dest); let n = 0, werr = null; out.on('error', (e) => { werr = e; });
+  const drop = () => { out.destroy(); fs.rmSync(dest, { force: true }); };
+  try {
+    for await (const chunk of r.body) { if (werr) throw werr; n += chunk.length; if (n > maxBytes) { drop(); throw E('too_large', 'File is larger than announced; stopped.'); } h.update(chunk); out.write(chunk); if (onProgress) onProgress(n); }
+    await new Promise((res, rej) => { if (werr) return rej(werr); out.once('error', rej); out.end(res); });
+  } catch (e) { drop(); throw e.code === 'too_large' ? e : E('download_failed', 'Download failed: ' + ((e.cause && e.cause.code) || e.code || e.message)); }   // connection lost mid-way, disk full...
+  return { sha256: h.digest('hex'), bytes: n };
 }
 function ask(q) { return new Promise((res) => { if (!process.stdin.isTTY) return res(false); const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); rl.question(q, (a) => { rl.close(); res(/^(y|yes|e|evet)$/i.test(a.trim())); }); }); }
 function authenticode(file, env = process.env) {
@@ -71,13 +89,11 @@ export async function main(argv, env = process.env, hooks = {}) {
   const only = val('--only'); const yes = args.has('--yes'); const allowUnsigned = args.has('--allow-unsigned');
   const root = val('--dir') || path.join(os.homedir(), '.atg-panel', 'tools');
   const names = only ? [only] : Object.keys(TOOLS); if (only && !TOOLS[only]) throw new Error('--only must be one of: ' + Object.keys(TOOLS).join(', '));
-  const base = apiBase(env); const result = {}; const paths = fs.existsSync(path.join(root, 'tools.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'tools.json'), 'utf8')) : {};
+  const base = apiBase(env); const result = {}; let paths = readToolsJson(root);
   for (const n of names) {
     const spec = TOOLS[n];
     stage('lookup', n);
-    const r = await fetch(releaseApi(spec, base), { headers: { 'user-agent': 'atg-panel-installer', accept: 'application/json' } });
-    if (!r.ok) throw E('lookup_failed', `${spec.repo}: release lookup failed (HTTP ${r.status})`);
-    const rel = await r.json(), a = pickAsset(rel, spec, dlBase(spec, base)); if (!a.sha256 && spec.shasums) a.sha256 = await shasumFor(rel, spec, a.name);
+    const rel = await lookup(spec, base), a = pickAsset(rel, spec, dlBase(spec, base)); if (!a.sha256 && spec.shasums) a.sha256 = await shasumFor(rel, spec, a.name);
     log(`\n${spec.label}\n  version / sürüm : ${a.tag}\n  file / dosya    : ${a.name} (${mb(a.size)})\n  from / kaynak   : ${a.url}\n  to / hedef      : ${path.join(root, n)}`);
     if (!yes && !(await ask('Download? / İndirilsin mi? [y/N] '))) { log('Skipped / Atlandı.'); continue; }
     const dir = path.join(root, n); fs.mkdirSync(dir, { recursive: true });
@@ -103,9 +119,9 @@ export async function main(argv, env = process.env, hooks = {}) {
       const unsignedOk = sig.status === 'NotSigned' && ((spec.sigOptional && (a.sha256 || spec.noHashOk)) || (allowUnsigned && a.sha256));
       if (sig.status !== 'Valid' && sig.status !== 'Skipped' && !unsignedOk) { fs.rmSync(dir, { recursive: true, force: true }); throw E('bad_signature', `${spec.exe}: signature is ${sig.status}. Stopped and deleted. / İmza geçersiz, durduruldu ve silindi.`); }
     }
-    result[n] = exe; paths[n] = exe;
+    result[n] = exe; paths = saveToolPath(root, n, exe);   // saved now: a later tool failing must not lose this one
   }
-  fs.mkdirSync(root, { recursive: true }); fs.writeFileSync(path.join(root, 'tools.json'), JSON.stringify(paths, null, 2));
+  if (!fs.existsSync(path.join(root, 'tools.json'))) paths = saveToolPath(root, null);
   if (result.presentmon) log(`\nPresentMon:\n  node bin/atg-panel.js --presentmon "${result.presentmon}"\n  Needs permission to read ETW events: run as administrator, OR add your user to the "Performance Log Users" group (then sign out and in).\n  ETW olay okumak için izin ister: yönetici olarak çalıştırın VEYA kullanıcınızı "Performance Log Users" grubuna ekleyin (sonra oturumu kapatıp açın).`);
   if (paths.lhm) log(`\nLibreHardwareMonitor (${paths.lhm}):\n  It needs administrator rights to load its sensor driver. / Sensör sürücüsü için yönetici hakkı ister.\n  1) Right-click LibreHardwareMonitor.exe > Run as administrator.  / Sağ tık > Yönetici olarak çalıştır.\n  2) Menu Options > Remote Web Server > Run (port 8085).  / Menü Options > Remote Web Server > Run (port 8085).\n  Then: node bin/atg-panel.js --lhm http://127.0.0.1:8085/data.json\n  (We do not change its settings for you: that setting is not reliably scriptable. / Ayarı sizin yerinize değiştirmiyoruz.)`);
   if (Object.keys(result).length) log(`\nPaths are saved in ${path.join(root, 'tools.json')} / Yollar kaydedildi.`);

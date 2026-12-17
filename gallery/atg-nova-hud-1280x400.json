@@ -3,263 +3,330 @@
  "device": "bar-1280",
  "theme": {
   "pal": {
-   "bg": "#100c18",
-   "surface": "#1c1627",
-   "text": "#efedf2",
-   "muted": "#a59cb4",
-   "primary": "#8242fa",
-   "secondary": "#ff6fae",
-   "accent": "#ffd166",
-   "ok": "#56f0a8",
-   "warn": "#f2c86e",
-   "bad": "#fb3b2d"
+   "bg": "#151518",
+   "surface": "#1C1C20",
+   "text": "#ECEAE4",
+   "muted": "#9C988F",
+   "primary": "#2FD3F5",
+   "secondary": "#9D7BFF",
+   "accent": "#FFA83A",
+   "ok": "#67D58F",
+   "warn": "#FFD25E",
+   "bad": "#FF5D4D"
   },
-  "font": "Condensed",
-  "bg": "nebula",
-  "glow": 0.5,
-  "radius": 12
+  "font": "Bahnschrift",
+  "bg": "solid",
+  "glow": 0.2,
+  "radius": 8
  },
  "snap": 2,
  "widgets": [
   {
-   "id": "92u5pt",
+   "id": "k01j",
    "type": "sig",
-   "x": 24,
-   "y": 10,
-   "w": 92,
-   "h": 30,
+   "x": 16,
+   "y": 4,
+   "w": 100,
+   "h": 32,
    "label": "ATG",
    "role": "primary",
    "fs": 1,
    "opts": {}
   },
   {
-   "id": "hneimi",
+   "id": "k01k",
    "type": "text",
    "x": 124,
-   "y": 15,
-   "w": 150,
+   "y": 10,
+   "w": 200,
    "h": 22,
-   "label": "NOVA HUD",
+   "label": "Nova HUD",
    "role": "muted",
    "fs": 1,
    "opts": {}
   },
   {
-   "id": "eae0ik",
-   "type": "ring2",
-   "x": 22,
-   "y": 50,
-   "w": 268,
-   "h": 268,
+   "id": "k01l",
+   "type": "clock",
+   "x": 1120,
+   "y": 2,
+   "w": 144,
+   "h": 36,
+   "label": "",
+   "role": "text",
+   "fs": 1,
+   "opts": {
+    "align": "right"
+   }
+  },
+  {
+   "id": "k01m",
+   "type": "frame",
+   "x": 10,
+   "y": 40,
+   "w": 340,
+   "h": 352,
    "label": "CPU",
    "role": "primary",
    "fs": 1,
+   "opts": {}
+  },
+  {
+   "id": "k01n",
+   "type": "hwname",
+   "x": 26,
+   "y": 68,
+   "w": 308,
+   "h": 28,
+   "label": "",
+   "role": "muted",
+   "fs": 1,
    "opts": {
-    "center": true,
-    "src2": "cpu_temp",
-    "label2": "TEMP",
-    "role2": "secondary"
+    "part": "cpu"
+   }
+  },
+  {
+   "id": "k01o",
+   "type": "number",
+   "x": 26,
+   "y": 96,
+   "w": 308,
+   "h": 100,
+   "label": "Load",
+   "role": "primary",
+   "fs": 1,
+   "opts": {
+    "align": "left"
    },
    "src": "cpu_load"
   },
   {
-   "id": "z2ujnz",
-   "type": "ring2",
-   "x": 296,
-   "y": 34,
-   "w": 332,
-   "h": 332,
-   "label": "CPU",
-   "role": "primary",
+   "id": "k01p",
+   "type": "number",
+   "x": 26,
+   "y": 200,
+   "w": 308,
+   "h": 32,
+   "label": "Temp",
+   "role": "hot",
    "fs": 1,
    "opts": {
-    "center": false,
-    "src2": "gpu_temp",
-    "role2": "secondary"
+    "align": "left",
+    "inline": true
+   },
+   "src": "cpu_temp"
+  },
+  {
+   "id": "k01q",
+   "type": "number",
+   "x": 26,
+   "y": 232,
+   "w": 308,
+   "h": 32,
+   "label": "Vcore",
+   "role": "muted",
+   "fs": 1,
+   "opts": {
+    "align": "left",
+    "inline": true
+   },
+   "src": "cpu_vcore"
+  },
+  {
+   "id": "k01r",
+   "type": "bar",
+   "x": 28,
+   "y": 272,
+   "w": 304,
+   "h": 36,
+   "label": "Power",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "cpu_power"
+  },
+  {
+   "id": "k01s",
+   "type": "bar",
+   "x": 28,
+   "y": 316,
+   "w": 304,
+   "h": 36,
+   "label": "RAM",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "ram"
+  },
+  {
+   "id": "k01t",
+   "type": "frame",
+   "x": 930,
+   "y": 40,
+   "w": 340,
+   "h": 352,
+   "label": "GPU",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {}
+  },
+  {
+   "id": "k01u",
+   "type": "hwname",
+   "x": 946,
+   "y": 68,
+   "w": 308,
+   "h": 28,
+   "label": "",
+   "role": "muted",
+   "fs": 1,
+   "opts": {
+    "part": "gpu"
+   }
+  },
+  {
+   "id": "k01v",
+   "type": "number",
+   "x": 946,
+   "y": 96,
+   "w": 308,
+   "h": 100,
+   "label": "Load",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {
+    "align": "left"
    },
    "src": "gpu_load"
   },
   {
-   "id": "mei6a3",
+   "id": "k01w",
    "type": "number",
-   "x": 380,
-   "y": 124,
-   "w": 164,
-   "h": 92,
+   "x": 946,
+   "y": 200,
+   "w": 308,
+   "h": 32,
+   "label": "Temp",
+   "role": "hot",
+   "fs": 1,
+   "opts": {
+    "align": "left",
+    "inline": true
+   },
+   "src": "gpu_temp"
+  },
+  {
+   "id": "k01x",
+   "type": "number",
+   "x": 946,
+   "y": 232,
+   "w": 308,
+   "h": 32,
+   "label": "MHz",
+   "role": "muted",
+   "fs": 1,
+   "opts": {
+    "align": "left",
+    "inline": true
+   },
+   "src": "gpu_clock"
+  },
+  {
+   "id": "k01y",
+   "type": "bar",
+   "x": 948,
+   "y": 272,
+   "w": 304,
+   "h": 36,
+   "label": "Power",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "gpu_power"
+  },
+  {
+   "id": "k01z",
+   "type": "bar",
+   "x": 948,
+   "y": 316,
+   "w": 304,
+   "h": 36,
+   "label": "VRAM",
+   "role": "secondary",
+   "fs": 1,
+   "opts": {},
+   "src": "gpu_vram"
+  },
+  {
+   "id": "k020",
+   "type": "number",
+   "x": 362,
+   "y": 44,
+   "w": 556,
+   "h": 170,
    "label": "FPS",
    "role": "text",
-   "fs": 1.2,
+   "fs": 1.3,
    "opts": {
     "align": "center"
    },
    "src": "fps"
   },
   {
-   "id": "9sq6b4",
+   "id": "k021",
    "type": "number",
-   "x": 392,
-   "y": 222,
-   "w": 140,
-   "h": 28,
-   "label": "GPU",
+   "x": 366,
+   "y": 218,
+   "w": 176,
+   "h": 30,
+   "label": "1% low",
    "role": "secondary",
    "fs": 1,
    "opts": {
     "align": "center",
     "inline": true
    },
-   "src": "gpu_temp"
+   "src": "fps_1low"
   },
   {
-   "id": "n2c5ix",
+   "id": "k022",
    "type": "number",
-   "x": 392,
-   "y": 250,
-   "w": 140,
-   "h": 28,
-   "label": "LOAD",
+   "x": 552,
+   "y": 218,
+   "w": 176,
+   "h": 30,
+   "label": "0.1% low",
    "role": "primary",
    "fs": 1,
    "opts": {
     "align": "center",
     "inline": true
    },
-   "src": "gpu_load"
+   "src": "fps_01low"
   },
   {
-   "id": "j0kcex",
-   "type": "frame",
-   "x": 640,
-   "y": 40,
-   "w": 314,
-   "h": 330,
-   "label": "SYSTEM",
-   "role": "primary",
-   "fs": 1,
-   "opts": {}
-  },
-  {
-   "id": "venudf",
-   "type": "tile",
-   "x": 654,
-   "y": 72,
-   "w": 142,
-   "h": 84,
-   "label": "CLOCK",
-   "role": "primary",
-   "fs": 1,
-   "opts": {
-    "style": "angled"
-   },
-   "src": "gpu_clock"
-  },
-  {
-   "id": "roaq0f",
-   "type": "tile",
-   "x": 804,
-   "y": 72,
-   "w": 142,
-   "h": 84,
-   "label": "POWER",
-   "role": "secondary",
-   "fs": 1,
-   "opts": {
-    "style": "angled"
-   },
-   "src": "gpu_power"
-  },
-  {
-   "id": "5kagfp",
-   "type": "tile",
-   "x": 654,
-   "y": 164,
-   "w": 142,
-   "h": 84,
-   "label": "VRAM",
-   "role": "auto",
-   "fs": 1,
-   "opts": {
-    "style": "angled"
-   },
-   "src": "gpu_vram"
-  },
-  {
-   "id": "pv9205",
-   "type": "tile",
-   "x": 804,
-   "y": 164,
-   "w": 142,
-   "h": 84,
-   "label": "RAM",
-   "role": "auto",
-   "fs": 1,
-   "opts": {
-    "style": "angled"
-   },
-   "src": "ram"
-  },
-  {
-   "id": "x6w1j7",
-   "type": "tile",
-   "x": 654,
-   "y": 256,
-   "w": 142,
-   "h": 84,
-   "label": "CPU W",
-   "role": "secondary",
-   "fs": 1,
-   "opts": {
-    "style": "angled"
-   },
-   "src": "cpu_power"
-  },
-  {
-   "id": "fcq2fv",
-   "type": "tile",
-   "x": 804,
-   "y": 256,
-   "w": 142,
-   "h": 84,
-   "label": "FAN",
+   "id": "k023",
+   "type": "number",
+   "x": 738,
+   "y": 218,
+   "w": 176,
+   "h": 30,
+   "label": "Frame time",
    "role": "accent",
    "fs": 1,
    "opts": {
-    "style": "angled"
+    "align": "center",
+    "inline": true
    },
-   "src": "fan_rpm"
+   "src": "frametime"
   },
   {
-   "id": "ncbluj",
-   "type": "frame",
-   "x": 968,
-   "y": 40,
-   "w": 290,
-   "h": 330,
-   "label": "TELEMETRY",
-   "role": "secondary",
-   "fs": 1,
-   "opts": {}
-  },
-  {
-   "id": "y1jobw",
-   "type": "clock",
-   "x": 984,
-   "y": 70,
-   "w": 258,
-   "h": 66,
-   "label": "",
-   "role": "text",
-   "fs": 1,
-   "opts": {}
-  },
-  {
-   "id": "f420qe",
+   "id": "k024",
    "type": "graph",
-   "x": 984,
-   "y": 146,
-   "w": 258,
-   "h": 112,
+   "x": 366,
+   "y": 258,
+   "w": 548,
+   "h": 92,
    "label": "Frame ms",
    "role": "primary",
    "fs": 1,
@@ -267,36 +334,52 @@
    "src": "frametime"
   },
   {
-   "id": "20qaf5",
+   "id": "k025",
    "type": "number",
-   "x": 984,
-   "y": 284,
-   "w": 124,
-   "h": 32,
+   "x": 366,
+   "y": 358,
+   "w": 176,
+   "h": 30,
    "label": "DL",
    "role": "primary",
    "fs": 1,
    "opts": {
-    "align": "left",
+    "align": "center",
     "inline": true
    },
    "src": "net_down_mbps"
   },
   {
-   "id": "9y3e40",
+   "id": "k026",
    "type": "number",
-   "x": 1120,
-   "y": 284,
-   "w": 124,
-   "h": 32,
+   "x": 552,
+   "y": 358,
+   "w": 176,
+   "h": 30,
    "label": "UL",
    "role": "secondary",
    "fs": 1,
    "opts": {
-    "align": "left",
+    "align": "center",
     "inline": true
    },
    "src": "net_up_mbps"
+  },
+  {
+   "id": "k027",
+   "type": "number",
+   "x": 738,
+   "y": 358,
+   "w": 176,
+   "h": 30,
+   "label": "Fan",
+   "role": "accent",
+   "fs": 1,
+   "opts": {
+    "align": "center",
+    "inline": true
+   },
+   "src": "fan_rpm"
   }
  ],
  "rules": []

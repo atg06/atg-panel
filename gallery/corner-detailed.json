@@ -1,35 +1,35 @@
 {
- "name": "Corner Detailed (1080p)",
+ "name": "Corner Detailed",
  "device": "overlay",
  "theme": {
   "pal": {
-   "bg": "#0c1810",
-   "surface": "#16271c",
-   "text": "#edf2ef",
-   "muted": "#9cb4a5",
-   "primary": "#5be18c",
-   "secondary": "#b7f23a",
-   "accent": "#ffd166",
-   "ok": "#4ae0d6",
-   "warn": "#e3ba60",
-   "bad": "#e04e5b"
+   "bg": "#151518",
+   "surface": "#1C1C20",
+   "text": "#ECEAE4",
+   "muted": "#9C988F",
+   "primary": "#2FD3F5",
+   "secondary": "#9D7BFF",
+   "accent": "#FFA83A",
+   "ok": "#67D58F",
+   "warn": "#FFD25E",
+   "bad": "#FF5D4D"
   },
-  "font": "Mono",
+  "font": "Bahnschrift",
   "bg": "solid",
-  "glow": 0.5,
-  "radius": 12
+  "glow": 0.3,
+  "radius": 8
  },
  "snap": 2,
  "widgets": [
   {
-   "id": "19wbwb",
+   "id": "qzdqw6",
    "type": "number",
    "x": 24,
    "y": 24,
    "w": 156,
    "h": 90,
    "label": "FPS",
-   "role": "auto",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "og": true
@@ -37,14 +37,14 @@
    "src": "fps"
   },
   {
-   "id": "30iolx",
+   "id": "2atwz6",
    "type": "number",
    "x": 192,
    "y": 24,
    "w": 172,
    "h": 30,
    "label": "GPU",
-   "role": "auto",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "inline": true,
@@ -53,14 +53,14 @@
    "src": "gpu_temp"
   },
   {
-   "id": "3nnw2b",
+   "id": "brksnp",
    "type": "number",
    "x": 192,
    "y": 54,
    "w": 172,
    "h": 30,
    "label": "CPU",
-   "role": "auto",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "inline": true,
@@ -69,14 +69,14 @@
    "src": "cpu_temp"
   },
   {
-   "id": "z47ls4",
+   "id": "rmrbdc",
    "type": "number",
    "x": 192,
    "y": 84,
    "w": 172,
    "h": 30,
    "label": "1% low",
-   "role": "auto",
+   "role": "hot",
    "fs": 1,
    "opts": {
     "inline": true,
@@ -85,14 +85,14 @@
    "src": "fps_1low"
   },
   {
-   "id": "x3qbnn",
+   "id": "ygabq2",
    "type": "graph",
    "x": 24,
    "y": 122,
    "w": 340,
    "h": 58,
    "label": "Frame ms",
-   "role": "auto",
+   "role": "hot",
    "fs": 1.15,
    "opts": {
     "og": true
@@ -108,7 +108,7 @@
   "my": 0,
   "scale": 1,
   "opacity": 1,
-  "bg": false
+  "bg": true
  },
  "rules": []
 }

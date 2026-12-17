@@ -17,10 +17,10 @@ function fakeGithub(digest) {
 const req = (port, p, { method = 'GET', headers = {}, body: b } = {}) => new Promise((res, rej) => {
   const r = http.request({ host: '127.0.0.1', port, path: p, method, headers }, (x) => { let d = ''; x.on('data', (c) => (d += c)); x.on('end', () => res([x.statusCode, d])); }); r.on('error', rej); if (b) r.write(b); r.end();
 });
-const tokenOf = async (port) => (await req(port, '/'))[1].match(/const TOKEN = '([0-9a-f]{32})'/)[1];
+const tokenOf = async (port) => (await req(port, '/'))[1].match(/<meta name="atg-token" content="([0-9a-f]{32})">/)[1];
 const waitFor = async (f, ms = 5000) => { const t0 = Date.now(); for (;;) { const v = await f(); if (v) return v; if (Date.now() - t0 > ms) throw new Error('timeout'); await new Promise((r) => setTimeout(r, 40)); } };
 
-test('helper install: LAN token and foreign Host are refused, confirmation is required, nothing downloads before it', async () => {
+test('OZ-000 helper install: LAN token and foreign Host are refused, confirmation is required, nothing downloads before it', async () => {
   process.env.ATG_HELPERS_TEST = '1'; process.env.ATG_TOOLS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'atgh-'));
   const gh = await fakeGithub('sha256:' + good); process.env.ATG_GH_API_TEST = `http://127.0.0.1:${gh.address().port}`;
   const b = await startServer({ port: 0, lan: true }); const port = b.server.address().port, tok = await tokenOf(port), lt = b.lanToken, lanHost = '192.168.1.20:' + port;
@@ -47,7 +47,7 @@ test('helper install: LAN token and foreign Host are refused, confirmation is re
   } finally { b.server.close(); gh.close(); }
 });
 
-test('helper install: wrong hash is refused with a code and the file is deleted', async () => {
+test('OZ-000 helper install: wrong hash is refused with a code and the file is deleted', async () => {
   process.env.ATG_HELPERS_TEST = '1'; process.env.ATG_TOOLS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'atgh-'));
   const gh = await fakeGithub('sha256:' + 'b'.repeat(64)); process.env.ATG_GH_API_TEST = `http://127.0.0.1:${gh.address().port}`;
   const b = await startServer({ port: 0 }); const port = b.server.address().port, H = { 'x-token': await tokenOf(port) };
@@ -59,7 +59,7 @@ test('helper install: wrong hash is refused with a code and the file is deleted'
   } finally { b.server.close(); gh.close(); }
 });
 
-test('helper install: refused (declined release lookup) gives a code; outside Windows without the test flag it is "windows_only"', async () => {
+test('OZ-000 helper install: refused (declined release lookup) gives a code; outside Windows without the test flag it is "windows_only"', async () => {
   process.env.ATG_HELPERS_TEST = '1'; process.env.ATG_TOOLS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'atgh-'));
   const dead = http.createServer((q, s) => { s.statusCode = 404; s.end('no'); }); await new Promise((r) => dead.listen(0, '127.0.0.1', r)); process.env.ATG_GH_API_TEST = `http://127.0.0.1:${dead.address().port}`;
   const b = await startServer({ port: 0 }); const port = b.server.address().port, H = { 'x-token': await tokenOf(port) };

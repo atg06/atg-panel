@@ -1,7 +1,7 @@
 #!/usr/bin/env python3 -I
 """Render one PNG per gallery layout into assets/screens/ (simulated values, no hardware needed).
 Usage: python3 -I tools/make-screens.py [path/to/ui/index.html]   (needs: pip install playwright + Chrome)
-Re-run after changing templates or the gallery, then commit assets/screens/."""
+Re-run after changing the gallery (the gallery is the source, see tools/make-gallery.py), then commit assets/screens/."""
 import json, os, sys
 from playwright.sync_api import sync_playwright
 
@@ -11,6 +11,10 @@ CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 OUT = os.path.join(ROOT, 'assets', 'screens')
 os.makedirs(OUT, exist_ok=True)
 idx = json.load(open(os.path.join(ROOT, 'gallery', 'index.json'), encoding='utf-8'))
+
+keep = {os.path.splitext(e.get('file') or e.get('url'))[0] + '.png' for e in idx}
+for fn in sorted(os.listdir(OUT)):   # a screenshot whose layout is gone from the gallery is removed, so README links stay honest
+    if fn.endswith('.png') and fn not in keep: os.remove(os.path.join(OUT, fn)); print('removed stale', fn)
 
 with sync_playwright() as p:
     kw = {'executable_path': CHROME} if os.path.exists(CHROME) else {}

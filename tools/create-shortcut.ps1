@@ -10,19 +10,20 @@ $ico  = Join-Path $root 'assets\atg-panel.ico'
 $data = Join-Path $env:LOCALAPPDATA 'ATG Panel'
 New-Item -ItemType Directory -Force -Path $data | Out-Null
 Copy-Item $ico (Join-Path $data 'atg-panel.ico') -Force        # keep the icon even if the folder moves
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js not found / bulunamadi: https://nodejs.org/en/download" }
+$node = Join-Path $root 'node.exe'                               # the setup.exe / install-local copy brings its own node.exe
+if (-not (Test-Path $node)) { $node = 'node'; if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js not found / bulunamadi: https://nodejs.org/en/download" } }
 if (-not (Test-Path $cli)) { throw "bin\atg-panel.js not found next to tools\ / bulunamadi" }
 
 function Esc([string]$s) { $s.Replace('"', '""') }               # VBS string escaping
 $extra = ""
 if ($PresentMon) { $extra += " --presentmon `"$PresentMon`"" }
-if ($Lhm)        { $extra += " --lhm $Lhm" }
+if ($Lhm)        { $extra += " --lhm `"$Lhm`"" }
 
 function Make-Launcher([string]$name, [string]$flags) {
   $vbs = Join-Path $data "$name.vbs"
-  $cmd = "cmd /c cd /d `"$root`" && node `"$cli`"$extra$flags"
-  # window style 0 = hidden, False = do not wait
-  Set-Content -Path $vbs -Encoding ASCII -Value @("Set sh = CreateObject(""WScript.Shell"")", "sh.Run ""$(Esc $cmd)"", 0, False")
+  $cmd = "cmd /c cd /d `"$root`" && `"$node`" `"$cli`"$extra$flags"
+  # window style 0 = hidden, False = do not wait. Unicode (UTF-16 LE + BOM): Windows Script Host cannot read UTF-8, and ASCII turns Turkish letters in the path into '?'.
+  Set-Content -Path $vbs -Encoding Unicode -Value @("Set sh = CreateObject(""WScript.Shell"")", "sh.Run ""$(Esc $cmd)"", 0, False")
   return $vbs
 }
 function Make-Link([string]$title, [string]$vbs) {

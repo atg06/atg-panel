@@ -1,28 +1,28 @@
 {
- "name": "Neon Ring (round AIO)",
+ "name": "Neon Ring",
  "device": "aio-round",
  "theme": {
   "pal": {
-   "bg": "#18140c",
-   "surface": "#272216",
-   "text": "#f2f1ed",
-   "muted": "#b4ad9c",
-   "primary": "#fac342",
-   "secondary": "#ff7a3d",
-   "accent": "#fff0b8",
-   "ok": "#43ef9f",
-   "warn": "#f3e377",
-   "bad": "#fa2819"
+   "bg": "#151518",
+   "surface": "#1C1C20",
+   "text": "#ECEAE4",
+   "muted": "#9C988F",
+   "primary": "#FFA83A",
+   "secondary": "#9D7BFF",
+   "accent": "#2FD3F5",
+   "ok": "#67D58F",
+   "warn": "#FFD25E",
+   "bad": "#FF5D4D"
   },
-  "font": "Clean",
-  "bg": "aurora",
-  "glow": 0.5,
-  "radius": 14
+  "font": "Bahnschrift",
+  "bg": "solid",
+  "glow": 0.3,
+  "radius": 8
  },
  "snap": 2,
  "widgets": [
   {
-   "id": "qc0xda",
+   "id": "40fzj7",
    "type": "gauge",
    "x": 26,
    "y": 26,
@@ -38,7 +38,7 @@
    "src": "gpu_temp"
   },
   {
-   "id": "rcsg02",
+   "id": "456k63",
    "type": "number",
    "x": 120,
    "y": 136,
@@ -53,7 +53,7 @@
    "src": "fps"
   },
   {
-   "id": "yo7ma6",
+   "id": "z9qzd9",
    "type": "number",
    "x": 124,
    "y": 286,
@@ -68,7 +68,7 @@
    "src": "gpu_temp"
   },
   {
-   "id": "qe4kdj",
+   "id": "c7ywc1",
    "type": "number",
    "x": 240,
    "y": 286,
@@ -83,7 +83,7 @@
    "src": "cpu_load"
   },
   {
-   "id": "gkp410",
+   "id": "5h7uqp",
    "type": "sig",
    "x": 190,
    "y": 392,

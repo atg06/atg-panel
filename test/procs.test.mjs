@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 const S = await import('../src/server.js');
 
-test('parseProcs folds same-name processes, divides CPU by cores, drops system processes', () => {
+test('OZ-000 parseProcs folds same-name processes, divides CPU by cores, drops system processes', () => {
   const raw = JSON.stringify([
     { Name: 'chrome', PercentProcessorTime: 80, IODataBytesPersec: 2097152, WorkingSetPrivate: 314572800 },
     { Name: 'chrome#1', PercentProcessorTime: 40, IODataBytesPersec: 0, WorkingSetPrivate: 104857600 },
@@ -22,7 +22,7 @@ test('parseProcs folds same-name processes, divides CPU by cores, drops system p
   assert.deepEqual(S.parseProcs('not json'), []);
 });
 
-test('aggregateTop averages over the window and counts absence as zero', () => {
+test('OZ-000 aggregateTop averages over the window and counts absence as zero', () => {
   const now = 100000;
   const smp = [
     { t: now - 20000, procs: [{ name: 'chrome.exe', cpu: 10, disk: 0, ramMB: 300 }, { name: 'upd.exe', cpu: 1, disk: 50, ramMB: 50 }] },
@@ -38,7 +38,7 @@ test('aggregateTop averages over the window and counts absence as zero', () => {
   assert.equal(S.aggregateTop(smp, 0, { limit: 1 }).length, 1);
 });
 
-test('frame-time spikes are detected once and trimmed after 60 s', () => {
+test('OZ-000 frame-time spikes are detected once and trimmed after 60 s', () => {
   const st = { idx: { app: 0, ms: 1 } }, t0 = 1e6;
   for (let i = 0; i < 300; i++) S.parsePresentMonLine(st, 'game.exe,10', t0 + i * 10);
   S.parsePresentMonLine(st, 'game.exe,60', t0 + 3010);
@@ -51,7 +51,7 @@ test('frame-time spikes are detected once and trimmed after 60 s', () => {
   assert.equal(S.getSpikes().length, 0);
 });
 
-test('topNow sorts by the requested key and clamps n', () => {
+test('OZ-000 topNow sorts by the requested key and clamps n', () => {
   const l = [{ name: 'a', cpu: 5, ramMB: 900, disk: 0 }, { name: 'b', cpu: 50, ramMB: 100, disk: 1 }, { name: 'c', cpu: 1, ramMB: 50, disk: 80 }];
   assert.equal(S.topNow('cpu', 2, l).map((x) => x.name).join(), 'b,a');
   assert.equal(S.topNow('ram', 1, l)[0].name, 'a');

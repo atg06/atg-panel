@@ -1,28 +1,28 @@
 {
- "name": "Stealth Carbon (round AIO)",
+ "name": "Stealth Carbon",
  "device": "aio-round",
  "theme": {
   "pal": {
-   "bg": "#180c0c",
-   "surface": "#271616",
-   "text": "#f2eded",
-   "muted": "#b49c9c",
-   "primary": "#fa4242",
-   "secondary": "#ff9a4d",
-   "accent": "#ffd166",
-   "ok": "#4aefa2",
-   "warn": "#f4e47e",
-   "bad": "#fa2f21"
+   "bg": "#151518",
+   "surface": "#1C1C20",
+   "text": "#ECEAE4",
+   "muted": "#9C988F",
+   "primary": "#9D7BFF",
+   "secondary": "#2FD3F5",
+   "accent": "#FFA83A",
+   "ok": "#67D58F",
+   "warn": "#FFD25E",
+   "bad": "#FF5D4D"
   },
-  "font": "Condensed",
+  "font": "Bahnschrift",
   "bg": "carbon",
-  "glow": 0.42,
-  "radius": 14
+  "glow": 0.2,
+  "radius": 8
  },
  "snap": 2,
  "widgets": [
   {
-   "id": "v76hd7",
+   "id": "wrq1zh",
    "type": "ring2",
    "x": 22,
    "y": 22,
@@ -39,7 +39,7 @@
    "src": "gpu_load"
   },
   {
-   "id": "7kmxjh",
+   "id": "5g67gy",
    "type": "number",
    "x": 130,
    "y": 128,
@@ -54,7 +54,7 @@
    "src": "fps"
   },
   {
-   "id": "98u5my",
+   "id": "zpbe7q",
    "type": "number",
    "x": 136,
    "y": 262,
@@ -70,13 +70,13 @@
    "src": "gpu_temp"
   },
   {
-   "id": "ynzz9t",
+   "id": "831bnj",
    "type": "number",
    "x": 240,
    "y": 262,
    "w": 104,
    "h": 36,
-   "label": "LOAD",
+   "label": "Load",
    "role": "primary",
    "fs": 1.1,
    "opts": {
@@ -86,7 +86,7 @@
    "src": "gpu_load"
   },
   {
-   "id": "42sxol",
+   "id": "4y6d6l",
    "type": "number",
    "x": 136,
    "y": 300,
@@ -102,13 +102,13 @@
    "src": "cpu_temp"
   },
   {
-   "id": "cdvsr7",
+   "id": "z0xvry",
    "type": "number",
    "x": 240,
    "y": 300,
    "w": 104,
    "h": 30,
-   "label": "1% LOW",
+   "label": "1% low",
    "role": "accent",
    "fs": 1,
    "opts": {
@@ -118,7 +118,7 @@
    "src": "fps_1low"
   },
   {
-   "id": "qze9gy",
+   "id": "9ywt58",
    "type": "sig",
    "x": 190,
    "y": 404,

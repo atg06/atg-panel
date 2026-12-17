@@ -15,7 +15,21 @@ const val = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : nu
 const has = (k) => args.includes(k);
 const EDIT = has('--edit');   // default = clean panel (no editing tools); --edit = the editor
 const DEFAULT_PORT = 47821;   // stable port, so the browser keeps your settings (it falls back to a free port if busy)
+// Every flag this program understands. A typo (e.g. --prot 5000) must not be silently ignored.
+const VALUE_FLAGS = ['--port', '--browser-path', '--presentmon', '--presentmon-args', '--lhm'];
+const BOOL_FLAGS = ['--help', '-h', '--version', '-v', '--window', '--edit', '--browser', '--fullscreen', '--kiosk', '--exit-on-close', '--no-open', '--lan', '--overlay', '--no-auto', '--auto-test'];
+const fail = (msg) => { console.error('atg-panel: ' + msg + '\nRun "atg-panel --help" for the list of options. / Seçenekler için: atg-panel --help'); process.exit(2); };
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (VALUE_FLAGS.includes(a)) { const v = args[i + 1]; if (v === undefined || BOOL_FLAGS.includes(v) || VALUE_FLAGS.includes(v)) fail(a + ' needs a value / bir değer ister'); i++; }
+  else if (!BOOL_FLAGS.includes(a)) fail('unknown option / bilinmeyen seçenek: ' + a);
+}
 
+if (has('--version') || has('-v')) {
+  let v = '?'; try { v = JSON.parse(fs.readFileSync(path.join(here, '..', 'package.json'), 'utf8')).version; } catch {}
+  console.log('atg-panel ' + v);
+  process.exit(0);
+}
 if (has('--help') || has('-h')) {
   console.log(`ATG Panel: design your PC's sensor screen and HUD / PC'nizin sensör ekranını ve oyun HUD'unu tasarlayın
 
@@ -28,31 +42,41 @@ Usage: atg-panel [options]
   --fullscreen            App window starts full screen (good for a second monitor; press F11 to leave)
   --kiosk                 Like --fullscreen, but no way out except Alt+F4
   --exit-on-close         Stop the program when the app window is closed (the desktop shortcut uses this)
-  --port <n>              Port (default: ${DEFAULT_PORT}, or a free one if that is busy)
+  --port <n>              Port (default: ${DEFAULT_PORT}, or a free one if that is busy; 0 = any free port)
   --no-open               Do not open any window
   --presentmon <exe>      Path to PresentMon (enables live FPS and 1% lows)
   --presentmon-args "..." Override PresentMon arguments
   --lhm <url>             LibreHardwareMonitor data.json URL (default http://127.0.0.1:8085/data.json)
   --lan                   Share a read-only panel link with phones/tablets on your network
   --overlay               Open the transparent always-on-top overlay (needs Electron, see overlay/README.md)
+  --no-auto               Do not open/close the overlay by itself when a game starts/stops
+  --version, -v           Print the version and exit
+  --help, -h              Show this help and exit
 `);
   process.exit(0);
 }
 
-const free = (p) => new Promise((ok) => { const s = net.createServer(); s.once('error', () => ok(false)); s.listen(p, '127.0.0.1', () => s.close(() => ok(true))); });
-let port = +(val('--port') || 0);
-if (!port && await free(DEFAULT_PORT)) port = DEFAULT_PORT;
+const HOST = has('--lan') ? '0.0.0.0' : '127.0.0.1';   // the address the server will listen on
+const free = (p) => new Promise((ok) => { const s = net.createServer(); s.once('error', () => ok(false)); s.listen(p, HOST, () => s.close(() => ok(true))); });
+let port = 0;
+if (val('--port') !== null) {
+  const raw = val('--port');
+  if (!/^\d{1,5}$/.test(raw) || +raw > 65535) fail('--port must be a whole number from 0 to 65535 (0 = any free port), not "' + raw + '" / --port 0-65535 arası tam sayı olmalı');
+  port = +raw;
+  if (port && !(await free(port))) { console.error('atg-panel: port ' + port + ' is already in use (is ATG Panel already running?). Pick another with --port, or leave --port out. / Port ' + port + ' kullanımda (ATG Panel zaten açık mı?).'); process.exit(1); }
+}
+if (!port && val('--port') === null && await free(DEFAULT_PORT)) port = DEFAULT_PORT;
 
 let ovlCtl = null;
 let autoSw = null;
 const ovlProxy = { status: () => ({ ...ovlCtl.status(), ...(autoSw ? autoSw.get() : {}) }), start: () => ovlCtl.start(), stop: () => ovlCtl.stop(), setAuto: (v) => { if (autoSw) { autoSw.set(v); saveAuto(v); } return autoSw ? autoSw.get() : { auto: false }; } };
 const autoFile = path.join(os.homedir(), '.atg-panel', 'auto.json');
 function loadAuto() { try { return JSON.parse(fs.readFileSync(autoFile, 'utf8')).auto !== false; } catch { return true; } }
-function saveAuto(v) { try { fs.mkdirSync(path.dirname(autoFile), { recursive: true }); fs.writeFileSync(autoFile, JSON.stringify({ auto: !!v })); } catch {} }
+function saveAuto(v) { try { fs.mkdirSync(path.dirname(autoFile), { recursive: true }); const tmp = autoFile + '.' + process.pid + '.tmp'; fs.writeFileSync(tmp, JSON.stringify({ auto: !!v })); fs.renameSync(tmp, autoFile); } catch {} }   // temp + rename: never a half-written file
 const { server, url, lanUrl } = await startServer({
   port, overlay: ovlProxy,
   presentmon: val('--presentmon'),
-  presentmonArgs: val('--presentmon-args') ? val('--presentmon-args').split(' ') : null,
+  presentmonArgs: val('--presentmon-args') ? val('--presentmon-args').split(' ').filter(Boolean) : null,
   lan: has('--lan'),
   lhm: val('--lhm'),
 });
