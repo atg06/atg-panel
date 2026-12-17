@@ -644,8 +644,8 @@ function cardWidgets(cls, d) {
   if (cls === 'normal') { const P = dsp(800, 480, d.w, d.h), C = (x, y, w, h, label) => P('frame', x, y, w, h, { label: label || '', role: 'muted', opts: { style: 'card' } });
     const Sd = (x, y, src, label, role) => P('number', x, y, 96, 62, { src, label, role: role || 'text', fs: 0.8, opts: { align: 'center' } });
     const Bb = (x, y, w, src, label) => P('bar', x, y, w, 34, { src, label, role: 'primary' }); return [
-    C(10, 10, 385, 300, 'CPU'), P('hwname', 30, 44, 340, 32, { label: '', role: 'muted', opts: { part: 'cpu' } }), Sd(24, 110, 'cpu_temp', 'TEMP', 'hot'), Sd(24, 200, 'cpu_power', 'WATT'), P('tile', 124, 126, 168, 97, { src: 'cpu_load', label: 'CPU', role: 'primary', fs: 1.3, opts: { style: 'angled' } }), Sd(290, 110, 'ram', 'RAM'), Sd(290, 200, 'cpu_vcore', 'VOLT'),
-    C(405, 10, 385, 300, 'GPU'), P('hwname', 425, 44, 340, 32, { label: '', role: 'muted', opts: { part: 'gpu' } }), Sd(419, 110, 'gpu_temp', 'TEMP', 'hot'), Sd(419, 200, 'gpu_power', 'WATT'), P('tile', 519, 126, 168, 97, { src: 'gpu_load', label: 'GPU', role: 'primary', fs: 1.3, opts: { style: 'angled' } }), Sd(685, 110, 'gpu_clock', 'MHZ'), Sd(685, 200, 'gpu_vram', 'VRAM'),
+    C(10, 10, 385, 300, 'CPU'), P('hwname', 30, 56, 340, 28, { label: '', role: 'muted', opts: { part: 'cpu' } }), Sd(24, 110, 'cpu_temp', 'TEMP', 'hot'), Sd(24, 200, 'cpu_power', 'WATT'), P('tile', 124, 126, 168, 97, { src: 'cpu_load', label: 'CPU', role: 'primary', fs: 1.3, opts: { style: 'angled' } }), Sd(290, 110, 'ram', 'RAM'), Sd(290, 200, 'cpu_vcore', 'VOLT'),
+    C(405, 10, 385, 300, 'GPU'), P('hwname', 425, 56, 340, 28, { label: '', role: 'muted', opts: { part: 'gpu' } }), Sd(419, 110, 'gpu_temp', 'TEMP', 'hot'), Sd(419, 200, 'gpu_power', 'WATT'), P('tile', 519, 126, 168, 97, { src: 'gpu_load', label: 'GPU', role: 'primary', fs: 1.3, opts: { style: 'angled' } }), Sd(685, 110, 'gpu_clock', 'MHZ'), Sd(685, 200, 'gpu_vram', 'VRAM'),
     C(10, 320, 250, 150, 'FPS'), P('number', 20, 356, 110, 104, { src: 'fps', label: '', role: 'text', opts: { align: 'center' } }), P('graph', 134, 360, 116, 100, { src: 'frametime', label: 'Frame time', role: 'primary' }),
     C(270, 320, 260, 150, 'Memory'), Bb(288, 364, 224, 'ram', 'RAM'), Bb(288, 412, 224, 'gpu_vram', 'VRAM'),
     C(540, 320, 250, 150), P('clock', 556, 340, 218, 110, { role: 'text', opts: { align: 'center' } }),
@@ -659,10 +659,10 @@ function cardWidgets(cls, d) {
     C(12, 12, 420, 140), P('clock', 32, 24, 380, 116, { role: 'text', opts: { align: 'center' } }),
     C(12, 164, 420, 150, 'System'), Ns(32, 208, 180, 46, 'ram', 'RAM'), Ns(232, 208, 180, 46, 'disk', 'DISK'), Ns(32, 256, 180, 46, 'fan_rpm', 'FAN'), Ns(232, 256, 180, 46, 'fps_1low', '1% LOW'),
     C(12, 326, 420, 142, 'FPS'), P('number', 26, 366, 180, 92, { src: 'fps', label: '', fs: 1.1, role: 'text', opts: { align: 'center' } }), P('graph', 214, 366, 202, 92, { src: 'frametime', label: 'Frame time', role: 'primary' }),
-    C(446, 12, 500, 300, 'CPU'), P('hwname', 470, 48, 452, 40, { label: '', role: 'muted', opts: { part: 'cpu' } }),
+    C(446, 12, 500, 300, 'CPU'), P('hwname', 470, 64, 452, 34, { label: '', role: 'muted', opts: { part: 'cpu' } }),
     Side(470, 110, 'cpu_temp', 'TEMP', 'hot'), Side(470, 200, 'cpu_power', 'WATT'), P('tile', 596, 135, 204, 118, { src: 'cpu_load', label: 'CPU', role: 'primary', fs: 1.3, opts: { style: 'angled' } }), Side(812, 110, 'cpu_vcore', 'VOLT'), Side(812, 200, 'ram', 'RAM'),
     C(446, 324, 500, 144), P('graph', 466, 336, 460, 120, { src: 'cpu_load', label: 'CPU load', role: 'primary' }),
-    C(960, 12, 500, 300, 'GPU'), P('hwname', 984, 48, 452, 40, { label: '', role: 'muted', opts: { part: 'gpu' } }),
+    C(960, 12, 500, 300, 'GPU'), P('hwname', 984, 64, 452, 34, { label: '', role: 'muted', opts: { part: 'gpu' } }),
     Side(984, 110, 'gpu_temp', 'TEMP', 'hot'), Side(984, 200, 'gpu_power', 'WATT'), P('tile', 1110, 135, 204, 118, { src: 'gpu_load', label: 'GPU', role: 'primary', fs: 1.3, opts: { style: 'angled' } }), Side(1326, 110, 'gpu_clock', 'MHZ'), Side(1326, 200, 'gpu_vram', 'VRAM'),
     C(960, 324, 500, 144), B(980, 340, 460, 'gpu_load', 'GPU load'), B(980, 380, 460, 'gpu_vram', 'VRAM'), B(980, 420, 460, 'gpu_power', 'GPU power'),
     C(1474, 12, 434, 150, 'Memory'), B(1494, 56, 394, 'ram', 'RAM'), B(1494, 104, 394, 'gpu_vram', 'VRAM'),
@@ -732,7 +732,7 @@ const TEMPLATES = {
 
 function useLayout(l) {
   L = l; L.theme = L.theme || mkTheme('Synthwave', 'Clean', 'aurora'); if (!L.ovl && DEV[L.device] && DEV[L.device].overlay) L.ovl = OVL_DEF();
-  L.widgets.forEach((w) => { w.opts = w.opts || {}; w.fs = w.fs || 1; });
+  L.widgets.forEach((w) => { w.opts = w.opts || {}; w.fs = w.fs || 1; if (w.type === 'hwname') { const o = [[470, 48, 452, 40, 64, 34], [984, 48, 452, 40, 64, 34], [30, 44, 340, 32, 56, 28], [425, 44, 340, 32, 56, 28]].find((r) => w.x === r[0] && w.y === r[1] && w.w === r[2] && w.h === r[3]); if (o) { w.y = o[4]; w.h = o[5]; } } });   // OLD_HW: layouts saved by older versions put the CPU/GPU name under the label pill (overlap); move exactly those old positions
   sel = null; applyDevice(); renderAll(); renderProps(); renderTheme(); renderLayers();
   $('lname').value = L.name || ''; $('dev').value = L.device; $('fpsNote').style.display = LIVE ? '' : 'none';
 }
@@ -3281,7 +3281,7 @@ if (!PANEL && !OVERLAY && !PHONE && !QS.has('nowiz')) { let done = false; try { 
   w.querySelectorAll('button').forEach((b) => b.onclick = () => { const sel = document.getElementById('lang'); if (!sel || sel.value === b.dataset.l) return; sel.value = b.dataset.l; sel.dispatchEvent(new Event('change')); setTimeout(paint, 150); }); paint(); })();
 
 window.addEventListener('storage', (e) => { if (e.key === 'atgpanel.lang' && (e.newValue === 'tr' || e.newValue === 'en') && e.newValue !== LANG) { LANG = e.newValue; try { document.documentElement.lang = LANG; renderAll(); } catch {} } });
-Object.assign(TR, { 'Dark HUD': 'Koyu HUD', 'White cards': 'Beyaz kartlar', 'Simple': 'Sade', 'CPU / GPU name': 'CPU / GPU adı', 'Bar LCD 1920×480 (8.8")': 'Şerit LCD 1920×480 (8,8")' });
+Object.assign(TR, { 'Settings': 'Ayarlar', 'Settings (E)': 'Ayarlar (E)', 'Dark HUD': 'Koyu HUD', 'White cards': 'Beyaz kartlar', 'Simple': 'Sade', 'CPU / GPU name': 'CPU / GPU adı', 'Bar LCD 1920×480 (8.8")': 'Şerit LCD 1920×480 (8,8")' });
 
 /* fixed-size panel window: it opens at the screen's exact size and snaps back if it gets resized */
 (function fixedPanelWindow() {
